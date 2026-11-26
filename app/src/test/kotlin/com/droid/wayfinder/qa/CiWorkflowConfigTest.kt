@@ -10,7 +10,7 @@ import org.junit.Test
 
 class CiWorkflowConfigTest {
     @Test
-    fun ciWorkflowPinsActionsUsesReadPermissionsAndVerifiesReleaseBuild() {
+    fun ciWorkflowRunsOnlyTestsAndDebugLintWithoutReleaseOrPublish() {
         val repoRoot = sequenceOf(File("."), File(".."))
             .map { it.canonicalFile }
             .first { File(it, "app/build.gradle.kts").isFile }
@@ -24,8 +24,11 @@ class CiWorkflowConfigTest {
         assertFalse("ci.yml must never request write permissions", content.contains("write"))
         assertTrue("ci.yml must disable persisted git credentials", content.contains("persist-credentials: false"))
         assertTrue("ci.yml must run testDebugUnitTest", content.contains("testDebugUnitTest"))
-        assertTrue("ci.yml must run lintVitalRelease", content.contains("lintVitalRelease"))
-        assertTrue("ci.yml must run assembleRelease", content.contains("assembleRelease"))
+        assertTrue("ci.yml must run lintDebug", content.contains("lintDebug"))
+        assertFalse("ci.yml must not build a release", content.contains("assembleRelease"))
+        assertFalse("ci.yml must not run release lint", content.contains("lintVitalRelease"))
+        assertFalse("ci.yml must not publish releases", Regex("(?i)\\b(publish|release)\\b").containsMatchIn(content))
+        assertFalse("GitHub must not have a release workflow", File(repoRoot, ".github/workflows/release.yml").exists())
 
         val usesLines = content.lines()
             .map { it.trim() }

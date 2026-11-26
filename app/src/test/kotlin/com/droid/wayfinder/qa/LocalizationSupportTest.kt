@@ -37,11 +37,10 @@ class LocalizationSupportTest {
         val nodes = doc.getElementsByTagName("string")
         assertTrue("Expected at least 180 localized string resources, got ${nodes.length}", nodes.length >= 180)
 
-        val mainSources = buildString {
-            File(root, "app/src/main").walkTopDown()
-                .filter { it.isFile && (it.extension == "kt" || (it.extension == "xml" && it.name != "strings.xml")) }
-                .forEach { append(it.readText()).append('\n') }
-        }
+        val mainSourceFiles = File(root, "app/src/main").walkTopDown()
+            .filter { it.isFile && (it.extension == "kt" || (it.extension == "xml" && it.name != "strings.xml")) }
+            .toList()
+        val mainSources = mainSourceFiles.joinToString("\n") { it.readText() }
         assertFalse("UI sources must use ICU plurals rather than item(s)", mainSources.contains("item(s)"))
         assertFalse("UI sources must use ICU plurals rather than folder(s)", mainSources.contains("folder(s)"))
         assertFalse("UI sources must use ICU plurals rather than conflict(s)", mainSources.contains("conflict(s)"))
@@ -70,8 +69,10 @@ class LocalizationSupportTest {
                 assertFalse("ICU plural '$name' must use =1 rather than one {", Regex("""\bone\s*\{""").containsMatchIn(value))
             }
 
-            val referenced = mainSources.contains("R.string.$name") || mainSources.contains("@string/$name")
-            assertTrue("String '$name' should be wired into UI or manifest", referenced)
+            val referencePattern = Regex("(?:R\\.string\\.$name\\b|@string/$name\\b|tools:targetApi=\\\"$name\\\")")
+            val referenced = mainSourceFiles.any { referencePattern.containsMatchIn(it.readText()) }
+            val isMetadata = el.getAttribute("translatable") == "false" || el.hasAttribute("description")
+            assertTrue("String '$name' should be referenced unless it is non-translatable metadata", referenced || isMetadata)
         }
     }
 

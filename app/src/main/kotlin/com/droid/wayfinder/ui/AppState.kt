@@ -74,6 +74,8 @@ sealed interface Dialog {
     data object About : Dialog
     /** First-install / on-demand guide for setting or resetting Wayfinder as the default file handler. */
     data object DefaultHandler : Dialog
+    /** Dedicated modern preference page. */
+    data object Settings : Dialog
 }
 
 sealed interface UiEvent {

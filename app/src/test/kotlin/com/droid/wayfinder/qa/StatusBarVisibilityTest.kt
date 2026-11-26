@@ -105,9 +105,12 @@ class StatusBarVisibilityTest {
         // Bottom status bar starts visible ("1 item")
         rule.onNodeWithText("1 item").assertIsDisplayed()
 
-        // Toggle bottom "Status bar" OFF via Overflow menu ("More" -> "Status bar")
+        // Toggle the item count bar OFF from the dedicated Settings page.
         rule.onNodeWithContentDescription("More").performClick()
-        rule.onNodeWithText("Status bar").performScrollTo().performClick()
+        rule.onNodeWithText("Settings").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Item count bar").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Done").performClick()
         harness.settle()
         rule.waitForIdle()
 
@@ -126,7 +129,7 @@ class StatusBarVisibilityTest {
         assertTrue(Settings(ApplicationProvider.getApplicationContext()).statusBarVisible)
         rule.onNodeWithText("1 item").assertIsDisplayed()
 
-        // Fullscreen mode offers "Hide system status bar" in both Overflow and Command Palette
+        // Fullscreen mode offers "Hide system status bar" in the Command Palette.
         val hideCmd = paletteCommands(harness.vm, harness.s, hasDesktopCaption = false).firstOrNull { it.name == "Hide system status bar" }
         assertNotNull("Expected 'Hide system status bar' in Command Palette when no desktop caption", hideCmd)
         assertNull(
@@ -134,9 +137,12 @@ class StatusBarVisibilityTest {
             paletteCommands(harness.vm, harness.s, hasDesktopCaption = true).firstOrNull { it.name == "Hide system status bar" },
         )
 
-        // Toggle ON via Overflow menu ("More" -> "Hide system status bar")
+        // Toggle ON from Settings.
         rule.onNodeWithContentDescription("More").performClick()
-        rule.onNodeWithText("Hide system status bar").performScrollTo().performClick()
+        rule.onNodeWithText("Settings").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Hide Android status bar").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Done").performClick()
         harness.settle()
         rule.waitForIdle()
 
@@ -144,7 +150,7 @@ class StatusBarVisibilityTest {
         assertTrue(Settings(ApplicationProvider.getApplicationContext()).hideStatusBar)
         assertTrue(harness.toasts().contains("System status bar hidden"))
 
-        // Command palette now offers "Show system status bar"; invoking it restores visibility
+        // Command Palette still offers "Show system status bar"; invoking it restores visibility.
         val showCmd = paletteCommands(harness.vm, harness.s, hasDesktopCaption = false).firstOrNull { it.name == "Show system status bar" }
         assertNotNull("Expected 'Show system status bar' in Command Palette when hidden", showCmd)
         showCmd!!.action()
@@ -177,7 +183,7 @@ class StatusBarVisibilityTest {
         rule.onNodeWithContentDescription("More").performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText("Status bar").assertIsDisplayed()
+        rule.onNodeWithText("Settings").assertIsDisplayed()
         rule.onAllNodesWithText("Hide system status bar").assertCountEquals(0)
     }
 }

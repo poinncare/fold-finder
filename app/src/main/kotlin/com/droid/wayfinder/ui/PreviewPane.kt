@@ -114,8 +114,8 @@ fun PreviewPane(vm: BrowserViewModel, s: AppState, modifier: Modifier) {
                     Preview(null, e.name, e.kind.label, e, vm)
                     Fact("Type", e.typeLabel)
                     e.subtitle?.takeIf { it.isNotBlank() }?.let { Fact("Summary", it) }
-                    if (!e.isDir) Fact("Size", formatSize(e.size))
-                    Fact("Modified", formatDateFull(e.modified))
+                    if (!e.isDir) Fact("Size", appFormatSize(e.size))
+                    Fact("Modified", appFormatDateFull(e.modified))
                     Fact("Location", s.displayPath(FsPath.parent(e.path) ?: e.path, " / "))
                     val inTrash = vm.isInTrash(e.path) || vm.isInTrash(tab.path)
                     if (FsPath.isLocalFile(e.path)) PosixFact(e)
@@ -146,7 +146,7 @@ fun PreviewPane(vm: BrowserViewModel, s: AppState, modifier: Modifier) {
                 }
                 else -> {
                     Preview(null, icuStringResource(R.string.selected_count_plural, sel.size), "Multiple")
-                    Fact("Total size", formatSize(sel.filter { !it.isDir }.sumOf { it.size }))
+                    Fact("Total size", appFormatSize(sel.filter { !it.isDir }.sumOf { it.size }))
                     Fact("Folders", sel.count { it.isDir }.toString())
                     Fact("Files", sel.count { !it.isDir }.toString())
                 }

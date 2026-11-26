@@ -835,7 +835,7 @@ fun AppRoot(vm: BrowserViewModel) {
             Column(
                 Modifier.fillMaxSize().windowInsetsPadding(
                     WindowInsets.systemBars.union(WindowInsets.displayCutout)
-                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        .only(WindowInsetsSides.Horizontal),
                 ),
             ) {
                 Box(Modifier.onFocusChanged { titleZoneFocused = it.hasFocus }.reclaimFocus(vm, fm, focusCoord, rootFocus)) {
@@ -897,6 +897,9 @@ fun AppRoot(vm: BrowserViewModel) {
             if (s.paletteOpen) CommandPalette(vm, s)
             MenuHost(menu)
             Dialogs(vm, s)
+            if (isCompactViewport && s.dialog == null) {
+                CompactTouchBar(vm, s, Modifier.align(Alignment.BottomCenter))
+            }
             SnackbarHost(
                 hostState = snackbar,
                 modifier = Modifier

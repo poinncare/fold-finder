@@ -203,7 +203,7 @@ fun ConnectOneDriveDialog(
                             Text(
                                 text = "1. Open Entra App Registrations → New registration → select Personal & organizational accounts.\n" +
                                     "2. Under Authentication → Mobile & desktop applications, add redirect URI http://localhost and enable Allow public client flows (for Device Code).\n" +
-                                    "3. Paste the Application (client) ID UUID below — Wayfinder remembers it for future accounts.",
+                                    "3. Paste the Application (client) ID UUID below — Fold Finder remembers it for future accounts.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cs.onSurfaceVariant,
                             )

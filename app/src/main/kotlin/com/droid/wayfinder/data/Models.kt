@@ -44,7 +44,7 @@ val SortKey.headerLabel: String
         SortKey.Permissions -> "Permissions"
     }
 
-enum class ThemeMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
+enum class ThemeMode(val label: String) { System("System"), Light("Light"), Dark("Dark"), Amoled("AMOLED") }
 
 /** Google Drive account discovered on the device. */
 data class DriveAccount(

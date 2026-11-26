@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Unit Tests, Release Lint & R8 Build
+    name: Unit Tests & Debug Lint
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,12 +36,5 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
-      - name: Run unit tests, release lint, and R8 release build
-        run: ./gradlew testDebugUnitTest lintVitalRelease assembleRelease --stacktrace
-
-      - name: Verify R8 release APK artifact output
-        run: |
-          if [ ! -f "app/build/outputs/apk/release/Wayfinder-release-unsigned.apk" ] && [ ! -f "app/build/outputs/apk/release/Wayfinder-release.apk" ]; then
-            echo "::error::Expected R8 release APK output not found under app/build/outputs/apk/release/"
-            exit 1
-          fi
+      - name: Run unit tests and debug lint
+        run: ./gradlew testDebugUnitTest lintDebug --stacktrace

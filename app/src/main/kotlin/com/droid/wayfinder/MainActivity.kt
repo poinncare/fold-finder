@@ -54,6 +54,10 @@ import com.droid.wayfinder.ui.theme.WayfinderTheme
 class MainActivity : ComponentActivity() {
     private var vmOrNull: BrowserViewModel? = null
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(AppLocale.wrapBaseContext(newBase))
+    }
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         com.droid.wayfinder.ui.PointerSource.update(ev)
         return super.dispatchTouchEvent(ev)
@@ -72,6 +76,10 @@ class MainActivity : ComponentActivity() {
             coil3.ImageLoader.Builder(ctx).components { add(coil3.video.VideoFrameDecoder.Factory()) }.build()
         }
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Keep gesture navigation transparent so the app can draw behind Android's gesture handle.
+            window.isNavigationBarContrastEnforced = false
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -83,7 +91,7 @@ class MainActivity : ComponentActivity() {
             val mode by SharedUi.theme.collectAsState()
             val hideStatusBar by SharedUi.hideStatusBar.collectAsState()
             val systemDark = isSystemInDarkTheme()
-            val dark = when (mode) { ThemeMode.System -> systemDark; ThemeMode.Light -> false; ThemeMode.Dark -> true }
+            val dark = when (mode) { ThemeMode.System -> systemDark; ThemeMode.Light -> false; ThemeMode.Dark, ThemeMode.Amoled -> true }
             // Draw our tab strip into the desktop-mode caption bar instead of a separate system title bar.
             SideEffect {
                 applyStatusBarVisibility(hideStatusBar)
@@ -103,7 +111,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
-            WayfinderTheme(dark) {
+            WayfinderTheme(dark, amoled = mode == ThemeMode.Amoled) {
                 var granted by remember { mutableStateOf(hasAccess()) }
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                     PrivilegedDocumentsAlias.sync(this@MainActivity)
@@ -244,7 +252,7 @@ class MainActivity : ComponentActivity() {
         }
 
         /**
-         * Resolves an incoming [Intent.ACTION_VIEW] / BROWSE data URI into a navigable Wayfinder path:
+         * Resolves an incoming [Intent.ACTION_VIEW] / BROWSE data URI into a navigable Fold Finder path:
          * a folder, an inline archive root `path!`, or a file (e.g. an .apk). File paths are opened by
          * [BrowserViewModel] as their enclosing folder with the file selected.
          */
@@ -534,7 +542,7 @@ private fun PermissionScreen(onGrant: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            "Wayfinder needs “All files access” to browse, copy and organise folders on this device. " +
+            "Fold Finder needs “All files access” to browse, copy and organise folders on this device. " +
                 "Nothing leaves your device except files you explicitly copy to a network share.",
             Modifier.padding(top = 8.dp, bottom = 24.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

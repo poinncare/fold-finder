@@ -158,8 +158,8 @@ private fun Header(vm: BrowserViewModel, e: FileEntry) {
     }
     val facts = buildList {
         add(e.typeLabel)
-        if (!e.isDir) add(formatSize(e.size))
-        if (e.modified > 0) add(formatDateFull(e.modified))
+        if (!e.isDir) add(appFormatSize(e.size))
+        if (e.modified > 0) add(appFormatDateFull(e.modified))
     }
     val closeTooltip = stringResource(R.string.tooltip_quicklook_close)
     val closeDesc = stringResource(R.string.action_close)
@@ -275,7 +275,7 @@ private fun FolderPreview(vm: BrowserViewModel, e: FileEntry) {
                 style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant,
             )
             LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
-                items(k.take(2000)) { c -> ListingRow(c.icon(), c.tint(), c.name, if (c.isDir) "—" else formatSize(c.size)) }
+                items(k.take(2000)) { c -> ListingRow(c.icon(), c.tint(), c.name, if (c.isDir) "—" else appFormatSize(c.size)) }
             }
         }
     }
@@ -302,7 +302,7 @@ private fun ZipPreview(e: FileEntry) {
             androidx.compose.ui.res.stringResource(
                 R.string.quicklook_archive_summary,
                 icuStringResource(R.string.archive_entry_count_plural, l.total),
-                formatSize(l.bytes),
+                appFormatSize(l.bytes),
             ),
             Modifier.padding(start = 20.dp, top = 12.dp, bottom = 4.dp),
             style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant,
@@ -310,7 +310,7 @@ private fun ZipPreview(e: FileEntry) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
             items(l.entries) { (name, size, dir) ->
                 val k = if (dir) FileKind.Folder else FileKind.fromName(name)
-                ListingRow(k.icon(), k.tint(), name, if (dir) "—" else formatSize(size.coerceAtLeast(0)))
+                ListingRow(k.icon(), k.tint(), name, if (dir) "—" else appFormatSize(size.coerceAtLeast(0)))
             }
         }
     }
@@ -336,7 +336,7 @@ private fun BinaryPreview(e: FileEntry, message: String = "No preview available 
     Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(e.icon(), null, Modifier.size(96.dp), tint = e.tint())
         Text(message, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
-        Text("${formatSize(e.size)}  (${icuStringResource(R.string.byte_count_plural, e.size)})", style = MaterialTheme.typography.bodyMedium)
+        Text("${appFormatSize(e.size)}  (${icuStringResource(R.string.byte_count_plural, e.size)})", style = MaterialTheme.typography.bodyMedium)
         val r = sums
         when {
             r == null -> Text(

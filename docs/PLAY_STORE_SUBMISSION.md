@@ -1,6 +1,6 @@
 # Google Play Store Submission & Release Guide
 
-This document contains the ready-to-paste declarations, questionnaire answers, store listing copy, and build commands required to publish **Wayfinder** (`com.droid.wayfinder`) on Google Play for Googlebooks, Chromebooks, tablets, and Android desktop devices.
+This document contains the ready-to-paste declarations, questionnaire answers, store listing copy, and build commands required to publish **Fold Finder** (`com.poinncare.foldfinder`) on Google Play. Fold Finder is designed first for Android foldables, including a touch-friendly compact mode while folded and an expanded workspace when unfolded. Other Android tablets, ChromeOS devices, and Android desktop environments are secondary supported form factors.
 
 ---
 
@@ -13,11 +13,11 @@ Google Play requires an **Android App Bundle (`.aab`)** for store uploads, while
 #    Note: app/build.gradle.kts sets bundle.language.enableSplit = false so all
 #    packaged locales remain available offline for Android 13+ per-app language preferences.
 ./gradlew :app:bundleRelease
-# Output: app/build/outputs/bundle/release/Wayfinder-release.aab
+# Output: app/build/outputs/bundle/release/FoldFinder-release.aab
 
 # 2. Build the R8-minified universal APK (pure Kotlin/JVM — runs on arm64-v8a & x86_64)
 ./gradlew :app:assembleRelease
-# Output: app/build/outputs/apk/release/Wayfinder-release-unsigned.apk
+# Output: app/build/outputs/apk/release/FoldFinder-release-unsigned.apk
 ```
 
 When signing for production outside Play App Signing (or before uploading if not using Gradle signing configs):
@@ -26,16 +26,16 @@ When signing for production outside Play App Signing (or before uploading if not
 # Sign the Play App Bundle with your upload keystore:
 jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
   -keystore upload-keystore.jks \
-  app/build/outputs/bundle/release/Wayfinder-release.aab upload
+  app/build/outputs/bundle/release/FoldFinder-release.aab upload
 
 # Align and sign the universal APK for direct distribution:
 $ANDROID_HOME/build-tools/36.0.0/zipalign -f -p 4 \
-  app/build/outputs/apk/release/Wayfinder-release-unsigned.apk \
-  Wayfinder-release.apk
+  app/build/outputs/apk/release/FoldFinder-release-unsigned.apk \
+  FoldFinder-release.apk
 $ANDROID_HOME/build-tools/36.0.0/apksigner sign \
   --ks release-keystore.jks \
-  --out Wayfinder-v2.0.apk \
-  Wayfinder-release.apk
+  --out FoldFinder-v2.0.apk \
+  FoldFinder-release.apk
 ```
 
 ---
@@ -47,7 +47,7 @@ Google Play Console (**Policy -> App content -> Privacy policy**) requires an HT
 1. In GitHub, open **Settings -> Pages**.
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select branch **`main`** and folder **`/docs`**, and click **Save**.
 3. Paste the published URL into Play Console:
-   - `https://parijat-star.github.io/wayfinder/privacy.html`
+   - `https://poinncare.github.io/fold-finder/privacy.html`
 
 ---
 
@@ -59,29 +59,29 @@ Google Play Console (**Policy -> App content -> Privacy policy**) requires an HT
 - **Core Purpose Explanation** *(copy & paste into Play Console)*:
 
 ```text
-Wayfinder is a full-featured desktop file manager designed for Android laptops, Googlebooks, and tablets. Its primary purpose is browsing, organizing, copying, moving, batch-renaming, searching, checksum-verifying, previewing (Quick Look), and archiving/extracting (.zip, .tar, .tar.gz) files and folders across the user's shared internal storage and removable USB/SD volumes. Scoped Storage (ACTION_OPEN_DOCUMENT_TREE) and MediaStore cannot support multi-tab filesystem navigation, Miller columns, dual-pane commander workflows, non-media developer/document file management, or cross-directory archive extraction across arbitrary folders without prompting on every directory.
+Fold Finder is a full-featured file manager designed first for Android foldable devices. Its compact folded mode supports touch-friendly file browsing and actions; unfolding provides a larger workspace for tabs, side-by-side panes, and keyboard or pointer use. Other Android tablets, ChromeOS devices, and Android desktop environments are secondary supported form factors. Its core purpose is browsing, organizing, copying, moving, batch-renaming, searching, checksum-verifying, previewing (Quick Look), and archiving or extracting (.zip, .tar, .tar.gz) files and folders across the user's shared internal storage and removable USB/SD volumes. Scoped Storage (ACTION_OPEN_DOCUMENT_TREE) and MediaStore cannot provide multi-tab navigation, Miller columns, dual-pane workflows, non-media file management, or cross-directory archive extraction across arbitrary folders without repeated directory prompts.
 ```
 
 - **Required Video Walkthrough Script (30–45 seconds, `.mp4` / YouTube Unlisted link)**:
   Google Play requires a short screen recording demonstrating the in-app onboarding flow and core file-management workflow:
-  1. **0:00–0:08 — Onboarding & Permission Grant**: Launch Wayfinder on a clean install showing the `Storage access needed` screen (`PermissionScreen`), click **Open settings**, toggle **Allow access to manage all files** on, and return to Wayfinder.
-  2. **0:08–0:20 — Multi-Tab & Dual-Pane File Management**: Open a second tab in the desktop title bar (`Ctrl+T`), switch to **Dual-Pane Commander** (`Ctrl+4`), and copy/move non-media project files (`.md`, `.json`, `.pdf`, `.kt`) between two directories across shared storage.
+  1. **0:00–0:08 — Onboarding & Permission Grant**: Launch Fold Finder on a clean install showing the `Storage access needed` screen (`PermissionScreen`), click **Open settings**, toggle **Allow access to manage all files** on, and return to Fold Finder.
+  2. **0:08–0:20 — Foldable File Management**: Show compact touch-friendly browsing while folded, then unfold to the larger workspace. Open a second tab (`Ctrl+T` where a keyboard is available), switch to **Dual-Pane Commander** (`Ctrl+4`), and copy or move non-media files (`.md`, `.json`, `.pdf`, `.kt`) between directories across shared storage.
   3. **0:20–0:32 — Archive Browsing, Batch Rename & Quick Look**: Press `Space` to preview a file in **Quick Look**, browse inside a `.zip` archive as a virtual folder and extract an item, and open **Properties** (`Ctrl+I`) showing POSIX metadata and SHA-256 checksums.
 
 ### 3.2 Nearby Devices (`android.permission.BLUETOOTH_CONNECT`)
 
 - Declared in `AndroidManifest.xml` with `android:usesPermissionFlags="neverForLocation"`.
-- Requested at runtime strictly when the user clicks the **Phone** sidebar item so Wayfinder can detect whether a paired smartphone is currently connected and surface Cross-Device / USB MTP mount options. Never used for location.
+- Requested at runtime strictly when the user clicks the **Phone** sidebar item so Fold Finder can detect whether a paired smartphone is currently connected and surface Cross-Device / USB MTP mount options. Never used for location.
 
 ---
 
 ## 4. Play Console Data Safety Questionnaire (`App content -> Data safety`)
 
-Wayfinder executes locally on-device with zero developer servers, zero analytics, and zero ads. Use the answers below in Play Console's Data Safety wizard:
+Fold Finder executes locally on-device with zero developer servers, zero analytics, and zero ads. Use the answers below in Play Console's Data Safety wizard:
 
 | Play Console Question | Answer | Notes |
 | :--- | :--- | :--- |
-| **Does your app collect or share any of the required user data types?** | **No** | Wayfinder has no developer backend, analytics SDK, crash reporter, or ad network. All file indexing, search, archiving, and Keystore encryption stay strictly on-device. User-configured SMB/WebDAV/FTP/SAF connections transmit data directly between the user's device and the user-chosen server/provider. |
+| **Does your app collect or share any of the required user data types?** | **No** | Fold Finder has no developer backend, analytics SDK, crash reporter, or ad network. All file indexing, search, archiving, and Keystore encryption stay strictly on-device. User-configured SMB/WebDAV/FTP/SAF connections transmit data directly between the user's device and the user-chosen server/provider. |
 | **Is all of the user data collected by your app encrypted in transit?** | *N/A (No data collected)* | Optional user-configured WebDAVS, FTPS, and SMB3 connections support transport encryption, and saved server passwords are encrypted at rest via hardware-backed `AndroidKeyStore` AES-256-GCM. |
 | **Do you provide a way for users to request that their data is deleted?** | *N/A (No data collected)* | Users can clear server credentials, unpin/unmount folders, or uninstall the app locally at any time; `android:allowBackup="false"` prevents cloud backup retention. |
 
@@ -106,7 +106,7 @@ All blocks below are validated by `AppBundleAndPlayDocsTest` against Google Play
 
 <!-- PLAY_APP_NAME_START -->
 ```text
-Wayfinder File Manager
+Fold Finder File Manager
 ```
 <!-- PLAY_APP_NAME_END -->
 
@@ -114,7 +114,7 @@ Wayfinder File Manager
 
 <!-- PLAY_SHORT_DESC_START -->
 ```text
-Desktop-grade tabbed file manager with dual-pane, archives, and network shares.
+File manager for Android foldables, with touch controls, tabs, and more.
 ```
 <!-- PLAY_SHORT_DESC_END -->
 
@@ -122,12 +122,12 @@ Desktop-grade tabbed file manager with dual-pane, archives, and network shares.
 
 <!-- PLAY_FULL_DESC_START -->
 ```text
-Wayfinder brings the speed, keyboard efficiency, and spatial clarity of a true desktop file manager to Android laptops, Googlebooks, Chromebooks, and large-screen tablets.
+Fold Finder is a touch-friendly file manager built first for Android foldables. Browse and manage files in a compact folded layout, then unfold for a larger workspace with tabs, side-by-side panes, and optional keyboard or pointer controls. Android tablets, ChromeOS devices, and Android desktop environments are also supported.
 
-Designed from the ground up for keyboard, trackpad, mouse, and touch workflows, Wayfinder places browser-style folder tabs directly inside the desktop window title bar so every pixel of vertical workspace goes to your files.
+Fold Finder adapts to touch-first use while folded and supports keyboard, trackpad, mouse, and touch workflows in the expanded layout. On supported windowed devices, browser-style folder tabs sit in the window title bar to preserve space for files.
 
-DESKTOP-CLASS NAVIGATION & VIEW MODES
-• Title-Bar Tabs & Multi-Window: Open tabs (Ctrl+T), close (Ctrl+W), reopen closed tabs (Ctrl+Shift+T), middle-click folders into background tabs, or tear tabs off into independent desktop windows (Ctrl+N).
+FOLDABLE FILE BROWSING & VIEW MODES
+• Tabs & Multi-Window: Open tabs (Ctrl+T), close (Ctrl+W), reopen closed tabs (Ctrl+Shift+T), middle-click folders into background tabs, or open independent windows (Ctrl+N) on supported windowed devices.
 • Four View Modes: Switch effortlessly between resizable Details tables (Ctrl+1), zoomable Thumbnail Grids (Ctrl+2), cascading Miller Columns (Ctrl+3), and side-by-side Dual-Pane Commander mode (Ctrl+4 / F3) with F5 copy and F6 move.
 • Command Palette (Ctrl+K): Jump to any folder, storage volume, or action in milliseconds with fuzzy search.
 
@@ -141,7 +141,7 @@ NETWORK, CLOUD & CONNECTED DEVICES
 • Cloud & Removable Storage: Native Microsoft OneDrive (Personal & Microsoft 365 via OAuth 2.0 PKCE + Microsoft Graph), Google Drive and external document trees via Android's Storage Access Framework, USB-C SSDs, SD cards, and direct Linux development environment transfers.
 • Paired Phone Quick Access: Quickly jump to connected phone folders, USB MTP storage, and incoming Quick Share downloads from the sidebar.
 
-FULL KEYBOARD, MOUSE & TRACKPAD PRECISION
+TOUCH, KEYBOARD & POINTER CONTROLS
 • Single-click select, double-click open, right-click context menus, rubber-band marquee selection, drag-and-drop across tabs and panes, batch rename (Ctrl+Shift+R), color tags, starred items, undo/redo (Ctrl+Z / Ctrl+Y), and a built-in F1 shortcut reference.
 
 PRIVATE & OPEN SOURCE BY DESIGN
@@ -154,7 +154,7 @@ PRIVATE & OPEN SOURCE BY DESIGN
 
 <!-- PLAY_RELEASE_NOTES_START -->
 ```text
-What's new in Wayfinder 2.3:
+What's new in Fold Finder 3.1:
 • Native Microsoft OneDrive support for Personal & Microsoft 365 accounts (OAuth 2.0 PKCE & Device Code)
 • Full top-level OneDrive folder trees, live storage quota, Graph thumbnails, chunked large-file uploads, and Open in OneDrive Web
 • Hardware-backed AndroidKeyStore AES-256-GCM encryption for OneDrive tokens with cloud/transfer exclusions
@@ -170,5 +170,6 @@ What's new in Wayfinder 2.3:
 | :--- | :--- | :--- |
 | **App Icon** | `512 x 512 px`, 32-bit PNG (max 1 MB) | Play Store listing icon |
 | **Feature Graphic** | `1024 x 500 px`, PNG or 24-bit JPEG | Top banner on Play Store listing |
-| **Chromebook / Large-Screen Screenshots** | 4–8 landscape PNGs (`16:10` `2880x1800` or `16:9` `1920x1080`) | Required to earn Play Store's **Large-Screen / Chromebook** showcase layout (show Title-Bar Tabs, Dual-Pane Commander, Quick Look, and Connect to Server / Dark Theme) |
-| **Phone / Base Listing Screenshots** | At least 2 PNGs (`1080x1920` or `1920x1080`, 16:9) | Required by Play Console's base store listing validator even when targeting primarily large-screen devices |
+| **Foldable Screenshots** | 4–8 screenshots across folded portrait and unfolded landscape layouts | Lead with touch-friendly folded browsing, then show the expanded workspace, Dual-Pane Commander, Quick Look, and connected storage |
+| **Tablet / ChromeOS / Desktop Screenshots** | Landscape PNGs (`16:10` `2880x1800` or `16:9` `1920x1080`) | Secondary assets showing the larger-screen experience, such as tabs, dual-pane browsing, Quick Look, and Connect to Server |
+| **Phone / Base Listing Screenshots** | At least 2 PNGs (`1080x1920` or `1920x1080`, 16:9) | Base store-listing assets; include a folded layout where available |

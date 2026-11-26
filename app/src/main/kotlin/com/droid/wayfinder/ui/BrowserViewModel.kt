@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.droid.wayfinder.AppLocale
 import com.droid.wayfinder.data.ColorTag
 import com.droid.wayfinder.data.Conflict
 import com.droid.wayfinder.data.DocFileSystem
@@ -464,7 +465,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
                 val updatedTabs = s.tabs.map { t ->
                     if (t.path == FsPath.PHONE_ROOT) {
                         tabsToReload += t.id
-                        t.navigatedTo(newMountedPath)
+                        t.navigatedTo(newMountedPath).copy(viewMode = settings.viewModeFor(newMountedPath))
                     } else {
                         t
                     }
@@ -472,7 +473,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
                 val updatedSecondary = s.secondary?.let { t ->
                     if (t.path == FsPath.PHONE_ROOT) {
                         tabsToReload += t.id
-                        t.navigatedTo(newMountedPath)
+                        t.navigatedTo(newMountedPath).copy(viewMode = settings.viewModeFor(newMountedPath))
                     } else {
                         t
                     }
@@ -487,6 +488,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
                     if (FsPath.isWithin(prevMountedPath, t.path)) {
                         tabsToReload += t.id
                         t.navigatedTo(fallbackPath).copy(
+                            viewMode = settings.viewModeFor(fallbackPath),
                             back = t.back.filterNot { FsPath.isWithin(prevMountedPath, it) },
                         )
                     } else {
@@ -497,6 +499,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
                     if (FsPath.isWithin(prevMountedPath, t.path)) {
                         tabsToReload += t.id
                         t.navigatedTo(fallbackPath).copy(
+                            viewMode = settings.viewModeFor(fallbackPath),
                             back = t.back.filterNot { FsPath.isWithin(prevMountedPath, it) },
                         )
                     } else {
@@ -631,7 +634,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
 
     private fun newTabState(path: String) = TabState(
         id = nextTabId++, path = FsPath.normalize(path),
-        viewMode = settings.viewMode, sortKey = settings.sortKey, sortAsc = settings.sortAsc,
+        viewMode = settings.viewModeFor(FsPath.normalize(path)), sortKey = settings.sortKey, sortAsc = settings.sortAsc,
     )
 
     /** Saved (mounted) servers and SAF mounts for the sidebar's "Network & cloud" section. */
@@ -1081,7 +1084,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
         }
         revealHiddenFor(p, requestedFile)
         if (p == FsPath.RECENTS_ROOT) recentsCache = null
-        updateTab(id) { it.navigatedTo(p) }
+        updateTab(id) { it.navigatedTo(p).copy(viewMode = settings.viewModeFor(p)) }
         load(id, select = sel); persist(); noteRecent(p)
         if (id == tab.id) revealInTree(p)
         _state.update { it.copy(addressEditing = false, compactSidebarOpen = false) }
@@ -1178,6 +1181,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
         val id = tab.id
         val from = tab.path
         updateTab(id, f)
+        updateTab(id) { it.copy(viewMode = settings.viewModeFor(it.path)) }
         // Going back to an ancestor re-selects the folder we came from.
         load(id, select = from.takeIf { FsPath.parent(it) == tab.path }); persist(); revealInTree(tab.path)
     }
@@ -1382,7 +1386,11 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
     fun click(path: String, ctrl: Boolean, shift: Boolean) =
         updateTab(tab.id) { it.clicked(path, ctrl, shift, hidden) }
 
-    fun clearSelection(tabId: Long = tab.id) = updateTab(tabId) { it.copy(selection = emptySet()) }
+    fun touchClick(path: String, tabId: Long = tab.id) = updateTab(tabId) { it.touchClicked(path) }
+
+    fun armTouchMultiSelect(path: String, tabId: Long = tab.id) = updateTab(tabId) { it.armTouchMultiSelect(path) }
+
+    fun clearSelection(tabId: Long = tab.id) = updateTab(tabId) { it.copy(selection = emptySet(), touchMultiSelectArmed = false) }
     fun selectAll() = updateTab(tab.id) { it.selectAll(hidden) }
     fun invertSelection() = updateTab(tab.id) { it.invertSelection(hidden) }
     fun setSelection(paths: Set<String>, tabId: Long = tab.id) = updateTab(tabId) { t ->
@@ -1391,7 +1399,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
             t.anchor != null && t.anchor in paths -> t.anchor
             else -> t.visible(hidden).firstOrNull { it.path in paths }?.path ?: paths.first()
         }
-        t.copy(selection = paths, anchor = orderedAnchor)
+        t.copy(selection = paths, anchor = orderedAnchor, touchMultiSelectArmed = false)
     }
 
     /** Moves keyboard roving focus into the visible portion of [TabState.selection] after a marquee drag finishes. */
@@ -1406,7 +1414,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
             ?: t.visible(hidden).firstOrNull { it.path in t.selection }?.path
         t.copy(focused = nextFocus)
     }
-    fun setSelectionIfNotSelected(path: String) { if (path !in tab.selection) updateTab(tab.id) { it.copy(selection = setOf(path), anchor = path, focused = path) } }
+    fun setSelectionIfNotSelected(path: String) { if (path !in tab.selection) updateTab(tab.id) { it.copy(selection = setOf(path), touchMultiSelectArmed = false, anchor = path, focused = path) } }
 
     fun moveFocus(delta: Int, extend: Boolean = false, keepSelection: Boolean = false) =
         updateTab(tab.id) { it.moveFocus(delta, extend, keepSelection, hidden) }
@@ -1453,19 +1461,26 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
     // ---------------------------------------------------------------- view options
 
     fun setViewMode(m: ViewMode) {
-        settings.viewMode = m
         val s = _state.value
         val t = tab
+        settings.setViewModeFor(t.path, m)
         if (m == ViewMode.Details && !s.isColumnVisible(t.sortKey) && settings.sortKey == t.sortKey) {
             settings.sortKey = SortKey.Name
             settings.sortAsc = true
         }
-        updateTab(t.id) { cur ->
-            if (m == ViewMode.Details && !s.isColumnVisible(cur.sortKey)) {
-                cur.copy(viewMode = m, sortKey = SortKey.Name, sortAsc = true)
-            } else {
-                cur.copy(viewMode = m)
+        _state.update { current ->
+            fun applyFolderMode(cur: TabState): TabState {
+                if (FsPath.normalize(cur.path) != FsPath.normalize(t.path)) return cur
+                return if (m == ViewMode.Details && !current.isColumnVisible(cur.sortKey)) {
+                    cur.copy(viewMode = m, sortKey = SortKey.Name, sortAsc = true)
+                } else {
+                    cur.copy(viewMode = m)
+                }
             }
+            current.copy(
+                tabs = current.tabs.map(::applyFolderMode),
+                secondary = current.secondary?.let(::applyFolderMode),
+            )
         }
     }
 
@@ -2840,7 +2855,7 @@ class BrowserViewModel(private val app: Application, handle: SavedStateHandle) :
             }
             refreshMounts()
             if (updated != null) {
-                toast("${updated.sidebarTitle}: ${updated.sidebarSubtitle}")
+                toast("${updated.sidebarTitle}: ${updated.sidebarSubtitle(AppLocale.locale(app))}")
             } else {
                 toast("Couldn't refresh OneDrive storage quota")
             }

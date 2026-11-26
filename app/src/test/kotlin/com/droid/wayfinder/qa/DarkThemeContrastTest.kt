@@ -135,6 +135,21 @@ class DarkThemeContrastTest {
     }
 
     @Test
+    fun amoledThemeUsesBlackSurfaceAndMacStyleBlueFolders() {
+        var surface = Color.Unspecified
+        rule.setContent {
+            WayfinderTheme(dark = true, amoled = true) {
+                surface = MaterialTheme.colorScheme.surface
+            }
+        }
+        rule.waitForIdle()
+
+        assertEquals(Color.Black, surface)
+        assertEquals(Color(0xFF61B2FF), FileKind.Folder.tintForTheme(dark = true))
+        assertEquals(Color(0xFF006CCB), FileKind.Folder.tintForTheme(dark = false))
+    }
+
+    @Test
     fun toolbarControlsRenderAndOperateInDarkMode() {
         h = VmHarness()
         h.file("alpha.txt", "a")

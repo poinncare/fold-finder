@@ -532,6 +532,26 @@ class BrowserViewModelQaTest {
         assertEquals(280f, again.s.gridSize, 0.01f)
     }
 
+    @Test fun viewModeIsRememberedPerFolderWithGlobalFallback() {
+        val h = harness()
+        val base = "view-memory-${System.nanoTime()}"
+        h.dir("$base/a")
+        h.dir("$base/b")
+        h.navigate(h.root.path)
+        val fallback = com.droid.wayfinder.data.Settings(h.app).viewMode
+        h.vm.setViewMode(ViewMode.Details)
+        h.navigate(h.pathOf("$base/a"))
+        h.vm.setViewMode(ViewMode.Grid)
+        h.navigate(h.pathOf("$base/b"))
+        assertEquals(fallback, h.s.active.viewMode)
+        h.vm.setViewMode(ViewMode.List)
+        h.vm.back(); h.settle()
+        assertEquals(h.pathOf("$base/a"), h.s.active.path)
+        assertEquals(ViewMode.Grid, h.s.active.viewMode)
+        h.navigate(h.pathOf(base))
+        assertEquals(fallback, h.s.active.viewMode)
+    }
+
     // ------------------------------------------------------------------ search
 
     @Test fun recursiveSearchWithFiltersAndScope() {

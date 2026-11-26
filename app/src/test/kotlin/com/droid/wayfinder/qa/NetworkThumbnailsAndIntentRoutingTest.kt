@@ -172,7 +172,7 @@ class NetworkThumbnailsAndIntentRoutingTest {
         rule.setContent { WayfinderTheme(false) { AppRoot(h.vm) } }
         rule.waitForIdle()
         rule.onNodeWithText(
-            "Please note: Wayfinder lacks necessary system privileges to directly mount companion phones.",
+            "Please note: Fold Finder lacks necessary system privileges to directly mount companion phones.",
             substring = true,
         ).assertIsDisplayed()
     }

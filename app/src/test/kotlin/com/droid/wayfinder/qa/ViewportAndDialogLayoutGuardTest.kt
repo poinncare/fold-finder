@@ -199,7 +199,7 @@ class ViewportAndDialogLayoutGuardTest {
         // Expand compact search: placeholder centered & un-ellipsized, typed query retains >= 48dp input + Clear button
         harness.vm.clearSelection()
         idle(harness)
-        rule.onNodeWithContentDescription("Search files").performClick()
+        rule.onNodeWithContentDescription("Open search").performClick()
         idle(harness)
         assertSearchFieldTypographyAndCentering("360dp portrait expanded search (empty)", density)
         assertAllInteractiveTouchTargetsMeet48dp("360dp portrait expanded search (empty)", density)
@@ -309,8 +309,12 @@ class ViewportAndDialogLayoutGuardTest {
         rule.onNodeWithContentDescription("Address bar")
             .assertWidthIsAtLeast(140.dp)
             .assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithContentDescription("Open search").performClick()
+        idle(harness)
         assertSearchFieldTypographyAndCentering("680x900 split-screen (0 selected)", d)
         assertAllInteractiveTouchTargetsMeet48dp("680x900 split-screen (0 selected)", d)
+        rule.onNodeWithContentDescription("Close search").performClick()
+        idle(harness)
 
         harness.select("SplitDocs/one.md", "SplitDocs/two.md")
         idle(harness)

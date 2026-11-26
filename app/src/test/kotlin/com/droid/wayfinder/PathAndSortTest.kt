@@ -13,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class FsPathTest {
     @Test fun parentOfLocal() {
@@ -84,9 +85,14 @@ class SortingTest {
     }
 
     @Test fun sizeFormatting() {
-        assertEquals("512 B", formatSize(512))
-        assertEquals("1 KB", formatSize(1024))
-        assertEquals("1.5 MB", formatSize(1_572_864))
+        val previousLocale = Locale.getDefault()
+        try {
+            assertEquals("512 B", formatSize(512, Locale.US))
+            assertEquals("1 KB", formatSize(1024, Locale.US))
+            assertEquals("1.5 MB", formatSize(1_572_864, Locale.US))
+        } finally {
+            Locale.setDefault(previousLocale)
+        }
     }
 
     @Test fun localizedDateFormattingRespectsLocaleAndZeroTimestamps() {

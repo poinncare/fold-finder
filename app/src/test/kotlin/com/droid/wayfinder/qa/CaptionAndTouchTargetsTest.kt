@@ -22,6 +22,7 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -256,11 +257,16 @@ class CaptionAndTouchTargetsTest {
         assertEquals(true, fetched)
         assertEquals(16.sp, layouts.single().layoutInput.style.fontSize)
 
+        // Clear the query before shrinking so the responsive toolbar collapses search to its icon button.
+        rule.onNodeWithContentDescription("Clear search").performClick()
+        idle(harness)
         widthState.value = 680.dp
         idle(harness)
         rule.onNodeWithContentDescription("Address bar")
             .assertWidthIsAtLeast(180.dp)
             .assertHeightIsAtLeast(48.dp)
-        searchNode.assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithContentDescription("Open search")
+            .assertWidthIsAtLeast(48.dp)
+            .assertHeightIsAtLeast(48.dp)
     }
 }

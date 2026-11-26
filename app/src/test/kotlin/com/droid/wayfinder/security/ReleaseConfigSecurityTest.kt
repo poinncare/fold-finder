@@ -66,49 +66,23 @@ class ReleaseConfigSecurityTest {
     }
 
     @Test
-    fun releaseWorkflowPinsActionShasIsolatesPublishPermissionsAndGuardsMainAncestry() {
+    fun githubWorkflowsDoNotBuildOrPublishReleases() {
         val root = sequenceOf(File("."), File(".."))
             .map { it.canonicalFile }
             .first { File(it, "app/build.gradle.kts").isFile }
-        val workflow = File(root, ".github/workflows/release.yml").readText()
-        val usesLines = workflow.lineSequence()
-            .map { it.trim() }
-            .filter { it.startsWith("uses:") || it.startsWith("- uses:") }
+        val workflowsDir = File(root, ".github/workflows")
+        assertTrue("Expected GitHub workflows directory", workflowsDir.isDirectory)
+        val workflows = workflowsDir.walkTopDown()
+            .filter { it.isFile && (it.extension == "yml" || it.extension == "yaml") }
             .toList()
-        assertTrue("Expected uses: entries in release.yml", usesLines.isNotEmpty())
-        val pinnedShaRegex = Regex("""^(-\s*)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}(\s+#.*)?$""")
-        for (line in usesLines) {
-            assertTrue("Action reference must be pinned to a 40-char commit SHA: $line", pinnedShaRegex.matches(line))
+        assertFalse("GitHub must not have a release workflow", File(workflowsDir, "release.yml").exists())
+        for (file in workflows) {
+            val workflow = file.readText()
+            assertFalse("${file.name} must not build release APKs", workflow.contains("assembleRelease"))
+            assertFalse("${file.name} must not run release lint", workflow.contains("lintVitalRelease"))
+            assertFalse("${file.name} must not publish releases", Regex("(?i)\\bpublish\\b").containsMatchIn(workflow))
+            assertFalse("${file.name} must not create GitHub releases", workflow.contains("gh release create"))
         }
-        assertTrue(
-            "Checkout step must disable persisted git credentials",
-            workflow.contains("persist-credentials: false"),
-        )
-        assertTrue(
-            "Stable releases must verify origin/main ancestry before signing/clobbering",
-            workflow.contains("git merge-base --is-ancestor HEAD refs/remotes/origin/main"),
-        )
-        assertTrue(
-            "Pre-release tags must pass --prerelease so they never overwrite releases/latest",
-            workflow.contains("--prerelease"),
-        )
-        // Build signed release APK step must not receive raw WAYFINDER_KEYSTORE_BASE64 in its env.
-        val gradleBuildSection = workflow.substringAfter("- name: Build signed release APK")
-            .substringBefore("- name:")
-        assertFalse(
-            "Gradle assembleRelease step must not expose WAYFINDER_KEYSTORE_BASE64 in env",
-            gradleBuildSection.contains("WAYFINDER_KEYSTORE_BASE64"),
-        )
-
-        val publishJobSection = workflow.substringAfter("  publish:")
-        assertTrue(
-            "Checkout-less publish job must pass GH_REPO to gh CLI",
-            publishJobSection.contains("GH_REPO: \${{ github.repository }}"),
-        )
-        assertFalse(
-            "Publish job must not run actions/checkout or hold signing secrets",
-            publishJobSection.contains("actions/checkout") || publishJobSection.contains("WAYFINDER_KEYSTORE"),
-        )
 
         val gradleScript = File(root, "app/build.gradle.kts").readText()
         assertTrue(

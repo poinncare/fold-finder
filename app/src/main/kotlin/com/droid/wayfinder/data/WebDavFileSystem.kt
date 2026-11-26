@@ -58,7 +58,7 @@ class WebDavFileSystem(private val creds: CredentialProvider) : RemoteFileSystem
     }
 
     private fun request(path: String, url: HttpUrl = url(path)): Request.Builder {
-        val b = Request.Builder().url(url).header("User-Agent", "Wayfinder")
+        val b = Request.Builder().url(url).header("User-Agent", "Fold Finder")
         val c = creds.get(key(path))
         if (c != null && c.user.isNotBlank()) b.header("Authorization", Credentials.basic(c.user, c.password, Charsets.UTF_8))
         return b

@@ -113,6 +113,7 @@ fun Dialogs(vm: BrowserViewModel, s: AppState) {
         is Dialog.BatchRename -> BatchRenameDialog(d, vm::dismissDialog) { plan -> vm.batchRename(d.dir, plan) }
         Dialog.About -> AboutDialog(vm::dismissDialog)
         Dialog.DefaultHandler -> DefaultHandlerDialog(vm::dismissDialog)
+        Dialog.Settings -> SettingsScreen(vm, s, vm::dismissDialog)
     }
 }
 
@@ -179,7 +180,7 @@ private fun PropertiesDialog(d: Dialog.Properties, s: AppState, onDismiss: () ->
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-        title = { Text(if (e.size == 1) e[0].name else formatItemCount(e.size)) },
+        title = { Text(if (e.size == 1) e[0].name else appFormatItemCount(e.size)) },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (e.size == 1) {
@@ -187,10 +188,10 @@ private fun PropertiesDialog(d: Dialog.Properties, s: AppState, onDismiss: () ->
                     Row2("Name", e[0].name)
                     Row2("Kind", e[0].typeLabel)
                     Row2("Path", shownPath, mono = true) { onCopy(shownPath, "Path") }
-                    Row2("Modified", formatDateFull(e[0].modified))
+                    Row2("Modified", appFormatDateFull(e[0].modified))
                 }
-                Row2(stringResource(R.string.properties_size_label), d.bytes?.let { "${formatSize(it)} (${icuStringResource(R.string.byte_count_plural, it)})" } ?: stringResource(R.string.properties_calculating))
-                d.items?.let { if (e.size > 1 || e[0].isDir) Row2(stringResource(R.string.properties_files_label), formatLocalizedNumber(it.toLong())) }
+                Row2(stringResource(R.string.properties_size_label), d.bytes?.let { "${appFormatSize(it)} (${icuStringResource(R.string.byte_count_plural, it)})" } ?: stringResource(R.string.properties_calculating))
+                d.items?.let { if (e.size > 1 || e[0].isDir) Row2(stringResource(R.string.properties_files_label), appFormatLocalizedNumber(it.toLong())) }
                 if (e.size > 1) Row2(
                     stringResource(R.string.properties_contains_label),
                     stringResource(
@@ -207,7 +208,7 @@ private fun PropertiesDialog(d: Dialog.Properties, s: AppState, onDismiss: () ->
                     Row2(stringResource(R.string.properties_owner_label), "uid ${p.uid}  •  gid ${p.gid}", mono = true)
                 }
                 d.space?.let { sp ->
-                    Row2(stringResource(R.string.properties_volume_label), stringResource(R.string.properties_volume_free_of_total, formatSize(sp.free), formatSize(sp.total)))
+                    Row2(stringResource(R.string.properties_volume_label), stringResource(R.string.properties_volume_free_of_total, appFormatSize(sp.free), appFormatSize(sp.total)))
                 }
                 if (d.mediaLoading || d.mediaInfo != null || d.mediaError != null) {
                     MediaPropertiesSection(d.mediaInfo, d.mediaLoading, d.mediaError, onCopy)
@@ -716,7 +717,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 560.dp).fillMaxWidth(),
-        title = { Text(if (showLicenses) "Open-source licenses" else "About Wayfinder") },
+        title = { Text(if (showLicenses) "Open-source licenses" else "About Fold Finder") },
         text = {
             if (!showLicenses) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

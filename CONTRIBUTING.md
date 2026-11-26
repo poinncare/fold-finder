@@ -1,4 +1,4 @@
-# Contributing to Wayfinder
+# Contributing to Fold Finder
 
 Thanks for your interest! Bug reports, feature ideas and pull requests are all welcome.
 

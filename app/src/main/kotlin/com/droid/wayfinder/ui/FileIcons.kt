@@ -12,10 +12,7 @@ import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Movie
@@ -37,6 +34,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.graphics.vector.ImageVector.Builder
+import androidx.compose.ui.graphics.SolidColor
 import com.droid.wayfinder.data.FileEntry
 import com.droid.wayfinder.data.FileKind
 import java.text.DateFormat
@@ -44,8 +44,40 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+private val MacFolderIcon: ImageVector = Builder(
+    name = "MacFolder",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    // Layered silhouette echoes the tabbed, softly rounded macOS folder glyph.
+    path(fill = SolidColor(Color(0xFF55A8FF))) {
+        moveTo(2.2f, 5.5f); curveTo(2.2f, 4.7f, 2.9f, 4f, 3.7f, 4f)
+        horizontalLineTo(9f); curveTo(9.5f, 4f, 9.9f, 4.2f, 10.3f, 4.6f)
+        lineTo(11.6f, 6f); horizontalLineTo(20.3f)
+        curveTo(21.1f, 6f, 21.8f, 6.7f, 21.8f, 7.5f)
+        verticalLineTo(18.2f); curveTo(21.8f, 19.2f, 21f, 20f, 20f, 20f)
+        horizontalLineTo(4f); curveTo(3f, 20f, 2.2f, 19.2f, 2.2f, 18.2f)
+        close()
+    }
+    path(fill = SolidColor(Color(0xFF006CCB))) {
+        moveTo(2.2f, 9f); curveTo(2.2f, 8.1f, 2.9f, 7.4f, 3.8f, 7.4f)
+        horizontalLineTo(20.2f); curveTo(21.2f, 7.4f, 21.8f, 8.2f, 21.6f, 9.1f)
+        lineTo(20.2f, 18.3f); curveTo(20.1f, 19.3f, 19.4f, 20f, 18.4f, 20f)
+        horizontalLineTo(4f); curveTo(3f, 20f, 2.3f, 19.3f, 2.2f, 18.3f)
+        close()
+    }
+    path(fill = SolidColor(Color(0xFF82C2FF))) {
+        moveTo(3.8f, 8f); horizontalLineTo(20.2f)
+        curveTo(20.7f, 8f, 21.1f, 8.4f, 21f, 8.9f)
+        lineTo(20.9f, 9.6f); horizontalLineTo(3f); lineTo(3.1f, 8.8f)
+        curveTo(3.2f, 8.3f, 3.4f, 8f, 3.8f, 8f); close()
+    }
+}.build()
+
 fun FileKind.icon(): ImageVector = when (this) {
-    FileKind.Folder -> Icons.Outlined.Folder
+    FileKind.Folder -> MacFolderIcon
     FileKind.Image -> Icons.Outlined.Image
     FileKind.Video -> Icons.Outlined.VideoFile
     FileKind.Audio -> Icons.Outlined.AudioFile
@@ -61,7 +93,7 @@ fun FileKind.icon(): ImageVector = when (this) {
 }
 
 fun FileKind.tintForTheme(dark: Boolean): Color = if (dark) when (this) {
-    FileKind.Folder -> Color(0xFF8AB4F8)
+    FileKind.Folder -> Color(0xFF61B2FF)
     FileKind.Image -> Color(0xFF81C995)
     FileKind.Video -> Color(0xFFF28B82)
     FileKind.Audio -> Color(0xFFC58AF9)
@@ -75,7 +107,7 @@ fun FileKind.tintForTheme(dark: Boolean): Color = if (dark) when (this) {
     FileKind.Text -> Color(0xFF9AA0A6)
     FileKind.Other -> Color(0xFF9AA0A6)
 } else when (this) {
-    FileKind.Folder -> Color(0xFF2B57B5)
+    FileKind.Folder -> Color(0xFF006CCB)
     FileKind.Image -> Color(0xFF137333)
     FileKind.Video -> Color(0xFFB31412)
     FileKind.Audio -> Color(0xFF7627BB)
@@ -91,17 +123,16 @@ fun FileKind.tintForTheme(dark: Boolean): Color = if (dark) when (this) {
 }
 
 @Composable
-fun FileKind.tint(): Color = tintForTheme(com.droid.wayfinder.ui.theme.LocalIsDarkTheme.current)
+fun FileKind.tint(): Color = if (this == FileKind.Folder) Color.Unspecified else tintForTheme(com.droid.wayfinder.ui.theme.LocalIsDarkTheme.current)
 
 fun FileEntry.icon(): ImageVector = when {
-    isServer -> Icons.Outlined.Dns
-    isShare -> Icons.Outlined.FolderShared
+    isServer || isShare -> MacFolderIcon
     else -> kind.icon()
 }
 
 @Composable
 fun FileEntry.tint(): Color = if (isServer || isShare) {
-    FileKind.Folder.tintForTheme(com.droid.wayfinder.ui.theme.LocalIsDarkTheme.current)
+    Color.Unspecified
 } else {
     kind.tint()
 }
@@ -122,7 +153,7 @@ fun pinIcon(path: String, isKnownFile: Boolean = false): ImageVector {
         "movies", "videos" -> Icons.Outlined.Movie
         else -> {
             val kind = FileKind.fromName(name)
-            if (name.contains('.') && kind != FileKind.Other) kind.icon() else Icons.Outlined.Folder
+            if (name.contains('.') && kind != FileKind.Other) kind.icon() else MacFolderIcon
         }
     }
 }

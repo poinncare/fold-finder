@@ -100,9 +100,25 @@ sealed interface MenuEntry {
 class MenuController {
     var offset by mutableStateOf<Offset?>(null)
     var items by mutableStateOf<List<MenuEntry>>(emptyList())
+    private var lastTouchTapPath: String? = null
+    private var lastTouchTapAt: Long = 0L
     /** True while the touch long-press gesture that opened this menu is still held down so finger release does not dismiss it. */
     var openingGestureActive by mutableStateOf(false)
     fun show(at: Offset, entries: List<MenuEntry>) { items = entries.trimDividers(); offset = at }
+    fun showForTouchItem(at: Offset, entries: List<MenuEntry>) {
+        items = entries.trimDividers()
+        offset = at
+    }
+    fun dismissForTouchItem() { if (offset != null) dismiss() }
+    fun isDoubleTouchTap(path: String, now: Long, timeoutMs: Long): Boolean {
+        val isDoubleTap = lastTouchTapPath == path && lastTouchTapAt > 0L && now - lastTouchTapAt <= timeoutMs
+        if (isDoubleTap) resetTouchTap() else {
+            lastTouchTapPath = path
+            lastTouchTapAt = now
+        }
+        return isDoubleTap
+    }
+    fun resetTouchTap() { lastTouchTapPath = null; lastTouchTapAt = 0L }
     fun dismiss() { offset = null; openingGestureActive = false }
 }
 

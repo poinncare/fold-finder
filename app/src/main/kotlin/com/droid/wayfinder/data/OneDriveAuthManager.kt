@@ -378,7 +378,7 @@ class OneDriveAuthManager(
         val (statusLine, htmlBody, result) = when {
             !stateValid -> Triple(
                 "HTTP/1.1 400 Bad Request",
-                loopbackHtml(false, "Sign-in state mismatch", "Please return to Wayfinder and try signing in again."),
+                loopbackHtml(false, "Sign-in state mismatch", "Please return to Fold Finder and try signing in again."),
                 Result.failure<String>(IOException("OAuth state mismatch (possible CSRF or stale tab)")),
             )
             !error.isNullOrBlank() -> Triple(
@@ -393,7 +393,7 @@ class OneDriveAuthManager(
             )
             else -> Triple(
                 "HTTP/1.1 200 OK",
-                loopbackHtml(true, "Signed in to Wayfinder", "Your OneDrive account is now connected. You can close this browser tab and return to Wayfinder."),
+                loopbackHtml(true, "Signed in to Fold Finder", "Your OneDrive account is now connected. You can close this browser tab and return to Fold Finder."),
                 Result.success(code),
             )
         }

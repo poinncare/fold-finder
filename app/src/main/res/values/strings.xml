@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" description="Application name displayed in the Android system launcher, recent apps switcher, and window title bar. [CHAR_LIMIT=45]">Wayfinder (A Files app for Googlebooks)</string>
+    <string name="app_name" description="Application name displayed in the Android system launcher, recent apps switcher, and window title bar. [CHAR_LIMIT=45]">Fold Finder</string>
     <string name="quick_access_section" description="Section header in the left navigation sidebar above Recents and Starred items. [CHAR_LIMIT=25]">Quick access</string>
     <string name="pinned_section" description="Section header in the left navigation sidebar above user-pinned folders. [CHAR_LIMIT=20]">Pinned</string>
     <string name="locations_section" description="Section header in the left navigation sidebar above local storage volumes and connected devices. [CHAR_LIMIT=25]">Locations</string>
@@ -10,6 +10,7 @@
     <string name="nav_starred" description="Navigation item label in the sidebar and breadcrumb bar for user-starred files and folders. [CHAR_LIMIT=20]">Starred</string>
     <string name="nav_trash" description="Navigation item label in the sidebar and breadcrumb bar for the Trash bin. [CHAR_LIMIT=20]">Trash</string>
     <string name="search_placeholder" description="Accessibility label for the toolbar search input field used to filter files by name. [CHAR_LIMIT=32]">Search files</string>
+    <string name="search_button_label" description="Accessibility label for a toolbar or compact control that opens file search. [CHAR_LIMIT=25]">Open search</string>
     <string name="search_files_placeholder" description="Placeholder hint text inside the top toolbar search input field when empty. [CHAR_LIMIT=25]">Search files</string>
     <string name="sort_button_label" description="Button label in the top toolbar that opens the file sorting menu (verb/noun action to sort files). [CHAR_LIMIT=15]">Sort</string>
     <string name="details_pane_title" description="Header title at the top of the right-hand file details and preview pane. [CHAR_LIMIT=20]">Details</string>
@@ -23,7 +24,7 @@
     <string name="empty_only_hidden_title" description="Centered heading shown when the current folder only contains hidden (dot) files while hidden files are not shown. [CHAR_LIMIT=40]">Only hidden files here</string>
     <string name="empty_only_hidden_body_plural" description="Body text under the hidden-only folder heading. {0} is the number of hidden items (e.g. 1, 12). [CHAR_LIMIT=80]">{0, plural, =1 {This folder contains # hidden item.} other {This folder contains # hidden items.}}</string>
     <string name="action_show_hidden_files" description="Button that turns on display of hidden (dot) files. [CHAR_LIMIT=30]">Show hidden files</string>
-    <string name="toast_showing_hidden" description="Toast shown when Wayfinder automatically shows hidden files because the requested location is or contains a hidden (dot) folder or file. [CHAR_LIMIT=60]">Showing hidden files for this location</string>
+    <string name="toast_showing_hidden" description="Toast shown when Fold Finder automatically shows hidden files because the requested location is or contains a hidden (dot) folder or file. [CHAR_LIMIT=60]">Showing hidden files for this location</string>
     <string name="empty_trash_title" description="Centered heading shown inside the file list pane when the Trash folder contains zero deleted items. [CHAR_LIMIT=30]">Trash is empty</string>
     <string name="empty_recents_title" description="Centered heading shown inside the file list pane when Recents has no recently modified files. [CHAR_LIMIT=30]">No recent files</string>
     <string name="empty_starred_title" description="Centered heading shown inside the file list pane when the user has not starred any files or folders yet. [CHAR_LIMIT=30]">No starred items</string>
@@ -318,10 +319,10 @@
     <string name="batch_rename_changes_plural" description="Preview status line in Batch Rename dialog showing how many items will change. {0} is the count of items changing name (e.g. 1, 8). [CHAR_LIMIT=45] applies across all plural branch variants.">{0, plural, =1 {# item will be renamed} other {# items will be renamed}}</string>
     <string name="saf_tip_drive_title" description="Dialog title for the Google Drive Storage Access Framework mount assistant. [CHAR_LIMIT=35]">Connect Google Drive</string>
     <string name="saf_tip_generic_title" description="Dialog title for the Cloud or External Storage Access Framework mount assistant. [CHAR_LIMIT=45]">Mount Cloud or External Storage</string>
-    <string name="saf_tip_drive_intro" description="Introductory paragraph in the Google Drive mount dialog. %1$s is the user Google account email (e.g. alex@example.com). [CHAR_LIMIT=160]">Mount folders from Google Drive account %1$s directly into Wayfinder\'s sidebar for easy browsing and file management.</string>
-    <string name="saf_tip_generic_intro" description="Introductory paragraph in the generic cloud/USB storage mount dialog. [CHAR_LIMIT=150]">You can mount folders from Google Drive, external USB drives, SD cards, or local storage into Wayfinder\'s sidebar.</string>
+    <string name="saf_tip_drive_intro" description="Introductory paragraph in the Google Drive mount dialog. %1$s is the user Google account email (e.g. alex@example.com). [CHAR_LIMIT=160]">Mount folders from Google Drive account %1$s directly into Fold Finder\'s sidebar for easy browsing and file management.</string>
+    <string name="saf_tip_generic_intro" description="Introductory paragraph in the generic cloud/USB storage mount dialog. [CHAR_LIMIT=150]">You can mount folders from Google Drive, external USB drives, SD cards, or local storage into Fold Finder\'s sidebar.</string>
     <string name="saf_tip_drive_callout_title" description="Callout card heading in the Google Drive mount dialog. [CHAR_LIMIT=40]">Why can\'t I mount all of My Drive?</string>
-    <string name="saf_tip_drive_why_body" description="Explanation in the Google Drive mount dialog of why the top-level Drive root cannot be mounted. [CHAR_LIMIT=NONE]">Because Wayfinder is not a system pre-installed app, the Android security model does not allow it to mount the top-level of your Google Drive (\"My Drive\"). In the folder picker the \"Use this folder\" button stays disabled at the top level. This is an Android restriction, not a Wayfinder bug.</string>
+    <string name="saf_tip_drive_why_body" description="Explanation in the Google Drive mount dialog of why the top-level Drive root cannot be mounted. [CHAR_LIMIT=NONE]">Because Fold Finder is not a system pre-installed app, the Android security model does not allow it to mount the top-level of your Google Drive (\"My Drive\"). In the folder picker the \"Use this folder\" button stays disabled at the top level. This is an Android restriction, not a Fold Finder bug.</string>
     <string name="saf_tip_drive_steps_title" description="Heading above step-by-step instructions for mounting a Google Drive subfolder. [CHAR_LIMIT=50]">Instead, mount a specific folder:</string>
     <string name="saf_tip_drive_steps" description="Numbered steps for mounting a specific Google Drive folder. %1$s is the user Google account email. [CHAR_LIMIT=NONE]">1. Tap \"Open Drive Picker\" below.\n2. In the picker, choose Drive for %1$s.\n3. Open the folder you want inside My Drive. If you want everything in one place, tap ⋮ › New folder to create one and move your files into it.\n4. Tap \"Use this folder\", then \"Allow\".\n\nThe folder appears under Google Drive in the sidebar. Repeat these steps to mount more folders.</string>
     <string name="saf_tip_generic_callout_title" description="Callout card heading in the generic storage mount dialog. [CHAR_LIMIT=35]">Important Android Tip</string>
@@ -366,7 +367,7 @@
     <string name="toast_disconnected_label" description="Toast notification after disconnecting a network server. %1$s is the server display label (e.g. nas). [CHAR_LIMIT=45]">Disconnected %1$s</string>
     <string name="toast_mounted_label" description="Toast notification after mounting a SAF folder. %1$s is the mount display label (e.g. Work). [CHAR_LIMIT=45]">Mounted %1$s</string>
     <string name="toast_select_tree_folder" description="Toast prompt when picking a folder in ACTION_OPEN_DOCUMENT_TREE mode on a virtual root. [CHAR_LIMIT=50]">Select a local or document folder</string>
-    <string name="toast_plain_gzip_unsupported" description="Toast message shown when an external app asks Wayfinder to open a standalone single-file .gz stream rather than a browsable archive. [CHAR_LIMIT=75]">Wayfinder can browse .tar.gz archives, not single .gz files</string>
+    <string name="toast_plain_gzip_unsupported" description="Toast message shown when an external app asks Fold Finder to open a standalone single-file .gz stream rather than a browsable archive. [CHAR_LIMIT=75]">Fold Finder can browse .tar.gz archives, not single .gz files</string>
     <string name="op_moving" description="Progress banner title while moving files. [CHAR_LIMIT=20]">Moving</string>
     <string name="op_copying" description="Progress banner title while copying files. [CHAR_LIMIT=20]">Copying</string>
     <string name="op_moving_to_trash" description="Progress banner title while moving items to Trash. [CHAR_LIMIT=30]">Moving to Trash</string>
@@ -375,11 +376,9 @@
     <string name="op_emptying_trash" description="Progress banner title while emptying Trash. [CHAR_LIMIT=30]">Emptying Trash</string>
     <string name="op_renaming" description="Progress banner title while renaming items. [CHAR_LIMIT=20]">Renaming</string>
     <string name="op_importing" description="Progress banner title while importing dragged external files. [CHAR_LIMIT=25]">Importing</string>
-    <string name="phone_privilege_note" description="Note shown on the Phone screen explaining that Wayfinder does not have system privileges to directly mount companion phones. [CHAR_LIMIT=140]">Please note: Wayfinder lacks necessary system privileges to directly mount companion phones.</string>
-    <string name="menu_status_bar" description="Overflow menu toggle item to show or hide the bottom item-count status bar. [CHAR_LIMIT=25]">Status bar</string>
+    <string name="phone_privilege_note" description="Note shown on the Phone screen explaining that Fold Finder does not have system privileges to directly mount companion phones. [CHAR_LIMIT=140]">Please note: Fold Finder lacks necessary system privileges to directly mount companion phones.</string>
     <string name="palette_toggle_app_status_bar" description="Command palette action title to toggle the bottom item-count status bar. [CHAR_LIMIT=35]">Toggle status bar</string>
     <string name="palette_app_status_bar_desc" description="Subtitle description for the bottom item-count status bar command in the command palette. [CHAR_LIMIT=60]">Show or hide the bottom item-count bar</string>
-    <string name="menu_hide_status_bar" description="Overflow menu toggle item to hide the Android system status bar in fullscreen windows. [CHAR_LIMIT=35]">Hide system status bar</string>
     <string name="palette_hide_status_bar" description="Command palette action title to hide the Android system status bar. [CHAR_LIMIT=35]">Hide system status bar</string>
     <string name="palette_show_status_bar" description="Command palette action title to restore the Android system status bar when hidden. [CHAR_LIMIT=35]">Show system status bar</string>
     <string name="palette_status_bar_desc" description="Subtitle description for the Android system status bar visibility command in the command palette. [CHAR_LIMIT=65]">Toggle Android system status bar visibility</string>
@@ -390,7 +389,7 @@
     <string name="nav_drawer_label" description="Accessibility container label for the compact modal navigation sidebar drawer. [CHAR_LIMIT=30]">Navigation drawer</string>
     <string name="action_close_search" description="Accessibility label for the compact toolbar back button that closes the expanded search field. [CHAR_LIMIT=25]">Close search</string>
     <string name="action_close_address" description="Accessibility label for the compact toolbar back button that exits address bar editing. [CHAR_LIMIT=25]">Close address bar</string>
-    <string name="drawer_app_title" description="Short application title displayed in the header of the compact modal navigation drawer. [CHAR_LIMIT=20]">Wayfinder</string>
+    <string name="drawer_app_title" description="Short application title displayed in the header of the compact modal navigation drawer. [CHAR_LIMIT=20]">Fold Finder</string>
 
     <!-- Microsoft OneDrive integration -->
     <string name="onedrive_section" description="Section header in the left navigation sidebar above connected Microsoft OneDrive accounts. [CHAR_LIMIT=25]">OneDrive</string>
@@ -417,17 +416,17 @@
 
     <!-- Default file handler guide -->
     <string name="action_default_file_handler" description="Overflow menu item and command palette action title to open the Default File Handler guide dialog. [CHAR_LIMIT=35]">Default file handler…</string>
-    <string name="palette_default_file_handler_desc" description="Command palette subtitle describing the Default file handler command. [CHAR_LIMIT=80]">Set or reset Wayfinder as default for folders, downloads, and archives</string>
-    <string name="default_handler_title" description="Dialog title asking if the user wants to configure Wayfinder as the default handler for supported actions. [CHAR_LIMIT=60]">Make Wayfinder your default file handler?</string>
-    <string name="default_handler_intro" description="Introductory sentence in the Default File Handler dialog explaining which Android actions Wayfinder can handle by default. [CHAR_LIMIT=140]">Wayfinder can be set as your default handler for supported folder, download, and archive actions across Android:</string>
-    <string name="default_handler_supported_title" description="Section heading in the Default File Handler dialog above the list of default-eligible file and folder actions. [CHAR_LIMIT=55]">Actions Wayfinder can handle by default</string>
-    <string name="default_handler_supported_body" description="Bullet list in the Default File Handler dialog detailing folder, download, and archive actions that Wayfinder can handle by default. [CHAR_LIMIT=NONE]">• Folders &amp; Downloads — Open folders and system \"View Downloads\" shortcuts directly in Wayfinder.\n• Archives (.zip, .tar.gz, .tgz, .tar) — Browse and extract archives inline as virtual folders.</string>
+    <string name="palette_default_file_handler_desc" description="Command palette subtitle describing the Default file handler command. [CHAR_LIMIT=80]">Set or reset Fold Finder as default for folders, downloads, and archives</string>
+    <string name="default_handler_title" description="Dialog title asking if the user wants to configure Fold Finder as the default handler for supported actions. [CHAR_LIMIT=60]">Make Fold Finder your default file handler?</string>
+    <string name="default_handler_intro" description="Introductory sentence in the Default File Handler dialog explaining which Android actions Fold Finder can handle by default. [CHAR_LIMIT=140]">Fold Finder can be set as your default handler for supported folder, download, and archive actions across Android:</string>
+    <string name="default_handler_supported_title" description="Section heading in the Default File Handler dialog above the list of default-eligible file and folder actions. [CHAR_LIMIT=55]">Actions Fold Finder can handle by default</string>
+    <string name="default_handler_supported_body" description="Bullet list in the Default File Handler dialog detailing folder, download, and archive actions that Fold Finder can handle by default. [CHAR_LIMIT=NONE]">• Folders &amp; Downloads — Open folders and system \"View Downloads\" shortcuts directly in Fold Finder.\n• Archives (.zip, .tar.gz, .tgz, .tar) — Browse and extract archives inline as virtual folders.</string>
     <string name="default_handler_picker_note_title" description="Subheading in the Default File Handler dialog explaining Android system File Picker behavior. [CHAR_LIMIT=50]">System File Picker (Open / Save As)</string>
-    <string name="default_handler_picker_note_body" description="Explanation in the Default File Handler dialog that Android reserves default Open and Save As prompts for the system Files app while listing Wayfinder in the left sidebar for file attachments. [CHAR_LIMIT=NONE]">Android reserves default Open and Save As file picker prompts for the system Files app, so Wayfinder cannot replace the default picker. When attaching files in browsers, email, and other apps, you can pick from Wayfinder via the \"Wayfinder\" entry in the system picker\'s left sidebar.</string>
+    <string name="default_handler_picker_note_body" description="Explanation in the Default File Handler dialog that Android reserves default Open and Save As prompts for the system Files app while listing Fold Finder in the left sidebar for file attachments. [CHAR_LIMIT=NONE]">Android reserves default Open and Save As file picker prompts for the system Files app, so Fold Finder cannot replace the default picker. When attaching files in browsers, email, and other apps, you can pick from Fold Finder via the \"Fold Finder\" entry in the system picker\'s left sidebar.</string>
     <string name="default_handler_steps_title" description="Section heading in the Default File Handler dialog above step-by-step instructions for setting or resetting default app preferences. [CHAR_LIMIT=45]">How to set or change anytime</string>
-    <string name="default_handler_steps_body" description="Numbered instructions in the Default File Handler dialog explaining per-action Always defaults, clearing system Files defaults, and resetting preferences later. [CHAR_LIMIT=NONE]">1. Set defaults per action and file type: Android saves \"Always\" choices separately for each action and format. Tap \"Test Open-With Prompt\" below to trigger the chooser for \"View Downloads\" (select Wayfinder and tap \"Always\"); folders and each archive format (.zip, .tar.gz, .tgz, .tar) prompt the first time you open one from another app.\n\n2. If the system Files app opens a folder, download, or archive without asking: Go to Android Settings → Apps → See all apps → Files → Open by default → Clear default preferences.\n\n3. Change or reset anytime: You can change or remove Wayfinder\'s defaults at any time in Android Settings → Apps → Wayfinder → Open by default → Clear default preferences (or reopen this guide from ⋮ More → Default file handler…).</string>
+    <string name="default_handler_steps_body" description="Numbered instructions in the Default File Handler dialog explaining per-action Always defaults, clearing system Files defaults, and resetting preferences later. [CHAR_LIMIT=NONE]">1. Set defaults per action and file type: Android saves \"Always\" choices separately for each action and format. Tap \"Test Open-With Prompt\" below to trigger the chooser for \"View Downloads\" (select Fold Finder and tap \"Always\"); folders and each archive format (.zip, .tar.gz, .tgz, .tar) prompt the first time you open one from another app.\n\n2. If the system Files app opens a folder, download, or archive without asking: Go to Android Settings → Apps → See all apps → Files → Open by default → Clear default preferences.\n\n3. Change or reset anytime: You can change or remove Fold Finder\'s defaults at any time in Android Settings → Apps → Fold Finder → Open by default → Clear default preferences (or reopen this guide from ⋮ More → Default file handler…).</string>
     <string name="default_handler_test_prompt" description="Secondary button in the Default File Handler dialog that launches ACTION_VIEW_DOWNLOADS to trigger Android\'s Open-with chooser. [CHAR_LIMIT=30]">Test Open-With Prompt</string>
-    <string name="default_handler_app_settings" description="Primary button in the Default File Handler dialog that opens Android App Info or Default Apps settings for Wayfinder. [CHAR_LIMIT=30]">App Default Settings</string>
+    <string name="default_handler_app_settings" description="Primary button in the Default File Handler dialog that opens Android App Info or Default Apps settings for Fold Finder. [CHAR_LIMIT=30]">App Default Settings</string>
     <string name="default_handler_not_now" description="Dismiss button in the Default File Handler dialog to close the prompt without changing settings. [CHAR_LIMIT=20]">Not now</string>
 
     <!-- System Keyboard Shortcuts Helper (Meta+/) -->
@@ -445,7 +444,7 @@
     <string name="shortcut_reopen_closed_tab" description="System Keyboard Shortcuts Helper label for reopening the last closed tab (Ctrl+Shift+T). [CHAR_LIMIT=35]">Reopen closed tab</string>
     <string name="shortcut_open_folder_new_tab" description="System Keyboard Shortcuts Helper label for opening the selected folder in a new tab (Ctrl+Enter). [CHAR_LIMIT=40]">Open folder in new tab</string>
     <string name="shortcut_command_palette" description="System Keyboard Shortcuts Helper label for opening the command palette (Ctrl+K). [CHAR_LIMIT=35]">Command palette</string>
-    <string name="shortcut_new_window" description="System Keyboard Shortcuts Helper label for opening a new Wayfinder window (Ctrl+N). [CHAR_LIMIT=35]">New window</string>
+    <string name="shortcut_new_window" description="System Keyboard Shortcuts Helper label for opening a new Fold Finder window (Ctrl+N). [CHAR_LIMIT=35]">New window</string>
 
     <string name="shortcut_back" description="System Keyboard Shortcuts Helper label for navigating back in folder history (Alt+Left). [CHAR_LIMIT=35]">Back</string>
     <string name="shortcut_forward" description="System Keyboard Shortcuts Helper label for navigating forward in folder history (Alt+Right). [CHAR_LIMIT=35]">Forward</string>
@@ -489,7 +488,7 @@
     <string name="shortcut_zoom_in" description="System Keyboard Shortcuts Helper label for increasing interface zoom (Ctrl+=). [CHAR_LIMIT=35]">Zoom in</string>
     <string name="shortcut_zoom_out" description="System Keyboard Shortcuts Helper label for decreasing interface zoom (Ctrl+-). [CHAR_LIMIT=35]">Zoom out</string>
     <string name="shortcut_zoom_reset" description="System Keyboard Shortcuts Helper label for resetting interface zoom to default (Ctrl+0). [CHAR_LIMIT=35]">Reset zoom</string>
-    <string name="shortcut_help" description="System Keyboard Shortcuts Helper label for opening Wayfinder\'s in-app shortcuts sheet (F1). [CHAR_LIMIT=35]">Keyboard shortcuts</string>
+    <string name="shortcut_help" description="System Keyboard Shortcuts Helper label for opening Fold Finder\'s in-app shortcuts sheet (F1). [CHAR_LIMIT=35]">Keyboard shortcuts</string>
 
     <string name="shortcut_toggle_dual_pane" description="System Keyboard Shortcuts Helper label for toggling dual-pane commander mode (F3). [CHAR_LIMIT=35]">Toggle dual pane</string>
     <string name="shortcut_switch_pane" description="System Keyboard Shortcuts Helper label for switching focus between dual panes (Tab). [CHAR_LIMIT=35]">Switch active pane</string>
@@ -522,9 +521,6 @@
     <string name="tooltip_delete" description="Hover tooltip for the selection toolbar Delete button showing its keyboard shortcut. [CHAR_LIMIT=28]">Delete (Del)</string>
     <string name="tooltip_delete_permanently" description="Hover tooltip for the Trash selection toolbar Delete permanently button showing its keyboard shortcut. [CHAR_LIMIT=40]">Delete permanently (Del)</string>
     <string name="tooltip_clear_selection" description="Hover tooltip for the compact selection bar Clear selection button showing its keyboard shortcut. [CHAR_LIMIT=44]">Clear selection (Ctrl+Shift+A)</string>
-    <string name="tooltip_details_view" description="Hover tooltip for the toolbar Details view toggle showing its keyboard shortcut. [CHAR_LIMIT=32]">Details (Ctrl+1)</string>
-    <string name="tooltip_grid_view" description="Hover tooltip for the toolbar Grid view toggle showing its keyboard shortcut. [CHAR_LIMIT=30]">Grid (Ctrl+2)</string>
-    <string name="tooltip_columns_view" description="Hover tooltip for the toolbar Miller Columns view toggle showing its keyboard shortcut. [CHAR_LIMIT=32]">Columns (Ctrl+3)</string>
     <string name="tooltip_dual_pane" description="Hover tooltip for the toolbar Dual pane toggle showing its keyboard shortcuts. [CHAR_LIMIT=36]">Dual pane (Ctrl+4 / F3)</string>
     <string name="tooltip_new_tab" description="Hover tooltip for the title bar New tab button showing its keyboard shortcut. [CHAR_LIMIT=32]">New tab (Ctrl+T)</string>
     <string name="tooltip_close_details" description="Hover tooltip for the details pane Close button showing its keyboard shortcut. [CHAR_LIMIT=36]">Close details (Alt+P)</string>
@@ -546,4 +542,46 @@
     <string name="action_collapse" description="Accessibility label on an expanded sidebar folder chevron icon. [CHAR_LIMIT=20]">Collapse</string>
     <string name="action_expand_folder" description="Accessibility click label and hover tooltip to expand a sidebar folder. %1$s is the folder name. [CHAR_LIMIT=45]">Expand %1$s</string>
     <string name="action_collapse_folder" description="Accessibility click label and hover tooltip to collapse a sidebar folder. %1$s is the folder name. [CHAR_LIMIT=45]">Collapse %1$s</string>
+
+    <!-- Dedicated Android-style settings page -->
+    <string name="settings_title" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Settings</string>
+    <string name="settings_open" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Settings</string>
+    <string name="settings_appearance" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Appearance</string>
+    <string name="settings_theme" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Theme</string>
+    <string name="settings_theme_system" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">System default</string>
+    <string name="settings_theme_light" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Light</string>
+    <string name="settings_theme_dark" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Dark</string>
+    <string name="settings_theme_amoled" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">AMOLED black</string>
+    <string name="settings_language" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">App language</string>
+    <string name="settings_language_system" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Follow system</string>
+    <string name="settings_language_en" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">English</string>
+    <string name="settings_language_ru" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Русский</string>
+    <string name="settings_language_es" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Español</string>
+    <string name="settings_language_fr" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Français</string>
+    <string name="settings_language_de" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Deutsch</string>
+    <string name="settings_language_pt" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Português (Brasil)</string>
+    <string name="settings_language_zh" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">中文（简体）</string>
+    <string name="settings_browsing" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">File browsing</string>
+    <string name="settings_view_mode" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">View for this folder</string>
+    <string name="settings_grid_size" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Grid icon size</string>
+    <string name="settings_show_hidden" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Show hidden files</string>
+    <string name="settings_columns" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Details columns</string>
+    <string name="settings_column_modified" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Date modified</string>
+    <string name="settings_column_type" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Type</string>
+    <string name="settings_column_size" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Size</string>
+    <string name="settings_column_tags" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Tags</string>
+    <string name="settings_column_permissions" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Permissions</string>
+    <string name="settings_navigation" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Layout and navigation</string>
+    <string name="settings_sidebar" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Show sidebar on large screens</string>
+    <string name="settings_preview" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Show preview pane</string>
+    <string name="settings_dual_pane" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Dual-pane layout</string>
+    <string name="settings_status_bar" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Item count bar</string>
+    <string name="settings_android_status_bar" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Hide Android status bar</string>
+    <string name="settings_zoom" description="Preference label for changing the interface scale. [CHAR_LIMIT=100]">Interface scale</string>
+    <string name="settings_zoom_in" description="Accessibility label for increasing the interface scale. [CHAR_LIMIT=100]">Increase interface scale</string>
+    <string name="settings_zoom_out" description="Accessibility label for decreasing the interface scale. [CHAR_LIMIT=100]">Decrease interface scale</string>
+    <string name="settings_zoom_reset" description="Button label for restoring the interface scale to its default. [CHAR_LIMIT=100]">Reset</string>
+    <string name="settings_touch_help" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Tap selects. Double-tap opens. Hold an item to select several.</string>
+    <string name="settings_done" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Done</string>
+    <string name="settings_about" description="Fold Finder settings preference label or hint. [CHAR_LIMIT=100]">Fold Finder</string>
 </resources>

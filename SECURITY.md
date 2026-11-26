@@ -8,7 +8,7 @@ We aim to acknowledge reports within 7 days.
 
 ## Scope
 
-Wayfinder has broad file-system access ("All files access") and connects to network servers (SMB, WebDAV, FTP). Issues of particular interest include:
+Fold Finder has broad file-system access ("All files access") and connects to network servers (SMB, WebDAV, FTP). Issues of particular interest include:
 
 - Path traversal: archive entries, remote listings, renames, drag & drop imports.
 - Exposure of files through the FileProvider or the picker results.

@@ -4,13 +4,8 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Non-overlapping upper folder tab with translucent tint and 2dp crease separation -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:fillAlpha="0.55"
-        android:pathData="M26,38a4,4 0 0 1 4,-4h17l6,6h25a4,4 0 0 1 4,4v1h-56z" />
-    <!-- Front folder pocket -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M30,47h48a4,4 0 0 1 4,4v25a4,4 0 0 1 -4,4h-48a4,4 0 0 1 -4,-4v-25a4,4 0 0 1 4,-4z" />
+        android:fillType="evenOdd"
+        android:pathData="M34,17h40a14,14 0 0 1 14,14v46a14,14 0 0 1 -14,14h-40a14,14 0 0 1 -14,-14v-46a14,14 0 0 1 14,-14z M34,42a4,4 0 0 1 4,4v10a4,4 0 0 1 -8,0v-10a4,4 0 0 1 4,-4z M74,42a4,4 0 0 1 4,4v10a4,4 0 0 1 -8,0v-10a4,4 0 0 1 4,-4z M28,64c15,19 37,22 55,0l-3,-5c-16,14 -32,13 -49,0z" />
 </vector>

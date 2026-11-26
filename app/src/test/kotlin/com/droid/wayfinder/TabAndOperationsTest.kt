@@ -42,6 +42,20 @@ class TabStateTest {
         assertEquals(setOf("/d/b", "/d/d"), t.selection)
     }
 
+    @Test fun touchTapSelectsOneAndLongPressArmsToggleSelection() {
+        var t = tab().touchClicked("/d/a")
+        assertEquals(setOf("/d/a"), t.selection)
+        assertFalse(t.touchMultiSelectArmed)
+        t = t.touchClicked("/d/c")
+        assertEquals(setOf("/d/c"), t.selection)
+        t = t.armTouchMultiSelect("/d/c").touchClicked("/d/a").touchClicked("/d/b")
+        assertEquals(setOf("/d/a", "/d/b", "/d/c"), t.selection)
+        t = t.touchClicked("/d/a")
+        assertEquals(setOf("/d/b", "/d/c"), t.selection)
+        assertTrue(t.touchMultiSelectArmed)
+        assertFalse(t.navigatedTo("/other").touchMultiSelectArmed)
+    }
+
     @Test fun keyboardFocusMovesAndExtends() {
         var t = tab().moveFocus(1, false, false, false)
         assertEquals("/d/a", t.focused)

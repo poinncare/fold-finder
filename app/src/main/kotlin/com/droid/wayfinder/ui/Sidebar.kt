@@ -149,7 +149,8 @@ fun Sidebar(vm: BrowserViewModel, s: AppState, modifier: Modifier) {
             }
         }
     }
-    val oneDriveRows = remember(s.oneDriveAccounts, s.tree, s.showHidden) {
+    val locale = appLocale()
+    val oneDriveRows = remember(s.oneDriveAccounts, s.tree, s.showHidden, locale) {
         buildList {
             s.oneDriveAccounts.forEach { acc ->
                 flatten(
@@ -160,7 +161,7 @@ fun Sidebar(vm: BrowserViewModel, s: AppState, modifier: Modifier) {
                     0,
                     s,
                     this,
-                    acc.sidebarSubtitle,
+                    acc.sidebarSubtitle(locale),
                     oneDriveAccount = acc,
                 )
             }

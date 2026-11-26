@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.unit.Density
@@ -408,30 +409,31 @@ class DetailsColumnsCustomizationTest {
 
     @OptIn(ExperimentalTestApi::class)
     @Test
-    fun toolbarGatesColumnTogglesToDetailsViewAndFiltersSortMenu() {
+    fun settingsOwnsColumnTogglesWhileSortMenuTracksVisibleColumns() {
         val harness = VmHarness().also { h = it }
         harness.file("item.txt", "hello")
         harness.navigate(harness.root.path)
+        harness.vm.setViewMode(ViewMode.Details)
 
         rule.setContent {
-            val s by harness.vm.state.collectAsState()
             WayfinderTheme(false) {
-                Box(Modifier.size(width = 960.dp, height = 360.dp)) {
-                    Toolbar(harness.vm, s)
-                }
+                AppRoot(harness.vm)
             }
         }
         rule.waitForIdle()
 
-        // In Details view, OverflowMenu offers all 5 metadata column toggles
+        // The dedicated Settings page exposes all five Details metadata column toggles.
         rule.onNodeWithContentDescription("More").performClick()
-        rule.onNodeWithText("Date modified column").assertIsDisplayed()
-        rule.onNodeWithText("Type column").assertIsDisplayed()
-        rule.onNodeWithText("Size column").assertIsDisplayed()
-        rule.onNodeWithText("Tags column").assertIsDisplayed()
-        rule.onNodeWithText("Permissions column").assertIsDisplayed()
-        // Hide Type column from OverflowMenu
-        rule.onNodeWithText("Type column").performClick()
+        rule.onNodeWithText("Settings").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Date modified").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Type").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Size").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Tags").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Permissions").performScrollTo().assertIsDisplayed()
+        // Hide Type from Settings.
+        rule.onNodeWithContentDescription("Type").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Done").performClick()
         rule.waitForIdle()
         assertFalse(harness.s.typeColumn)
 
@@ -446,15 +448,16 @@ class DetailsColumnsCustomizationTest {
         rule.onNodeWithText("Name").performClick()
         rule.waitForIdle()
 
-        // Switch to Grid view -> OverflowMenu hides Details-only column toggles,
+        // Switch to Grid view -> Settings hides Details-only column toggles,
         // while SortButton and CommandPalette restore ALL SortKey options (including hidden Type, Tags, Permissions).
         harness.vm.setViewMode(ViewMode.Grid)
         rule.waitForIdle()
         rule.onNodeWithContentDescription("More").performClick()
-        assertEquals(0, rule.onAllNodesWithText("Date modified column").fetchSemanticsNodes().size)
-        assertEquals(0, rule.onAllNodesWithText("Tags column").fetchSemanticsNodes().size)
-        // Dismiss OverflowMenu by toggling Show hidden files off/on or clicking Sort after closing
-        rule.onNodeWithText("Show hidden files").performClick()
+        rule.onNodeWithText("Settings").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(0, rule.onAllNodesWithText("Date modified").fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithText("Tags").fetchSemanticsNodes().size)
+        rule.onNodeWithContentDescription("Done").performClick()
         rule.waitForIdle()
 
         rule.onNodeWithText("Sort").performClick()

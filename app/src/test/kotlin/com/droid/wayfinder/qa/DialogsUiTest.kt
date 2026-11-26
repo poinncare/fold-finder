@@ -299,8 +299,8 @@ class DialogsUiTest {
         assertEquals(Dialog.DefaultHandler, h.s.dialog)
 
         // Renders default-eligible actions and clarified system File Picker note (no "Save As" takeover claim).
-        rule.onNodeWithText("Make Wayfinder your default file handler?").assertIsDisplayed()
-        rule.onNodeWithText("Actions Wayfinder can handle by default").assertIsDisplayed()
+        rule.onNodeWithText("Make Fold Finder your default file handler?").assertIsDisplayed()
+        rule.onNodeWithText("Actions Fold Finder can handle by default").assertIsDisplayed()
         rule.onNodeWithText("Folders & Downloads", substring = true).assertExists()
         rule.onNodeWithText("Archives (.zip, .tar.gz, .tgz, .tar)", substring = true).assertExists()
         rule.onNodeWithText("Android reserves default Open and Save As file picker prompts for the system Files app", substring = true).assertExists()
@@ -382,7 +382,7 @@ class DialogsUiTest {
         idle()
 
         val densityPx = rule.density.density
-        rule.onNodeWithText("Actions Wayfinder can handle by default").assertIsDisplayed()
+        rule.onNodeWithText("Actions Fold Finder can handle by default").assertIsDisplayed()
         val notNowBounds = rule.onNodeWithText("Not now").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val testPromptBounds = rule.onNodeWithText("Test Open-With Prompt").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val appSettingsBounds = rule.onNodeWithText("App Default Settings").assertIsDisplayed().fetchSemanticsNode().boundsInRoot

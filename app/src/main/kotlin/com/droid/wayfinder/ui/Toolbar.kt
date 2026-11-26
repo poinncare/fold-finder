@@ -55,6 +55,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Smartphone
@@ -142,12 +143,13 @@ fun Toolbar(
         val wide = maxWidth
         val isCompact = wide < 600.dp
         val isNarrowCompact = wide < 480.dp
+        val compactSearchMode = wide < 800.dp
         LaunchedEffect(s.focusSearch) {
             if (s.focusSearch > lastHandledFocusSearch) {
                 lastHandledFocusSearch = s.focusSearch
                 if (s.addressEditing) vm.setAddressEditing(false)
                 searchFocusPending = true
-                if (isCompact) compactSearchOpen = true
+                if (compactSearchMode) compactSearchOpen = true
             }
         }
         LaunchedEffect(s.addressEditing) {
@@ -156,11 +158,11 @@ fun Toolbar(
                 compactSearchOpen = false
             }
         }
-        LaunchedEffect(isCompact) {
-            if (!isCompact && compactSearchOpen) compactSearchOpen = false
+        LaunchedEffect(compactSearchMode) {
+            if (!compactSearchMode && compactSearchOpen) compactSearchOpen = false
         }
         val showExpandedCompactAddress = isCompact && s.addressEditing
-        val showExpandedCompactSearch = isCompact && !s.addressEditing && (compactSearchOpen || tab.query.isNotEmpty())
+        val showExpandedCompactSearch = compactSearchMode && !s.addressEditing && (compactSearchOpen || tab.query.isNotEmpty())
         val iconBtnColors = IconButtonDefaults.iconButtonColors(
             contentColor = cs.onSurfaceVariant,
             disabledContentColor = cs.onSurface.copy(alpha = 0.38f),
@@ -277,7 +279,7 @@ fun Toolbar(
                     contentDesc = stringResource(R.string.action_back),
                     enabled = tab.canGoBack,
                 ) { vm.back() }
-                if (!isNarrowCompact) {
+                if (wide >= 1000.dp && !isNarrowCompact) {
                     NavButton(
                         icon = Icons.AutoMirrored.Outlined.ArrowForward,
                         tooltip = stringResource(R.string.tooltip_forward),
@@ -292,7 +294,7 @@ fun Toolbar(
                     enabled = FsPath.parent(tab.path) != null,
                 ) { vm.up() }
                 PathBar(vm, s, Modifier.weight(1f))
-                if (!isNarrowCompact) {
+                if (wide >= 1000.dp && !isNarrowCompact) {
                     val refreshTooltip = stringResource(if (s.dualPane) R.string.tooltip_refresh_ctrl_r else R.string.tooltip_refresh_f5)
                     val refreshDesc = stringResource(R.string.action_refresh)
                     ActionTooltip(refreshTooltip) {
@@ -313,8 +315,11 @@ fun Toolbar(
                         }
                     }
                 }
-                if (isCompact) {
-                    ActionTooltip(stringResource(R.string.search_placeholder)) {
+                if (compactSearchMode) {
+                    // At phone and split-screen widths, keep the path readable and open search on demand.
+                    // The bottom touch bar is the search entry point on the narrowest folded layout.
+                    if (!isCompact) {
+                    ActionTooltip(stringResource(R.string.search_button_label)) {
                         IconButton(
                             {
                                 compactSearchOpen = true
@@ -323,8 +328,9 @@ fun Toolbar(
                             Modifier.size(48.dp).focusRing(CircleShape),
                             colors = iconBtnColors,
                         ) {
-                            Icon(Icons.Outlined.Search, stringResource(R.string.search_placeholder))
+                            Icon(Icons.Outlined.Search, stringResource(R.string.search_button_label))
                         }
+                    }
                     }
                 } else {
                     SearchField(
@@ -337,19 +343,23 @@ fun Toolbar(
                         onEscapeCollapse = { searchFocusPending = false },
                     )
                 }
-                if (wide > 960.dp) {
+                if (wide > 600.dp) {
                     if (selectionActions.showToolbarActions) SelectionActions(vm, selectionActions)
-                    else ViewToggle(vm, tab.viewMode, s.dualPane)
+                    else if (wide > 960.dp) {
+                        Box(Modifier.width(VIEW_TOGGLE_SLOT_WIDTH), contentAlignment = Alignment.CenterEnd) {
+                            ViewToggle(vm, tab.viewMode, s.dualPane)
+                        }
+                    } else ViewToggle(vm, tab.viewMode, s.dualPane)
                 }
-                if (wide > 760.dp) SortButton(vm, s)
+                if (wide > 1000.dp) SortButton(vm, s)
                 OverflowMenu(
                     vm = vm,
                     s = s,
                     showViewItems = wide <= 960.dp || selectionActions.showToolbarActions,
-                    showSortItems = wide <= 760.dp,
+                    showSortItems = wide <= 1000.dp,
                     hasDesktopCaption = hasDesktopCaption,
                     isCompactViewport = isCompact,
-                    showCompactNavItems = isNarrowCompact,
+                    showCompactNavItems = isNarrowCompact || wide < 1000.dp,
                 )
             }
         }
@@ -630,7 +640,7 @@ private fun SearchFilterRow(vm: BrowserViewModel, tab: TabState) {
         }
         val n = tab.searchResults?.size
         if (n != null) Text(
-            if (tab.searching) "${formatLocalizedNumber(n.toLong())} found so far…" else icuStringResource(R.string.search_result_count_plural, n),
+            if (tab.searching) "${appFormatLocalizedNumber(n.toLong())} found so far…" else icuStringResource(R.string.search_result_count_plural, n),
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
         )
     }
@@ -658,40 +668,51 @@ private fun <T> ChipMenu(options: List<T>, selected: T, label: (T) -> String, ac
     }
 }
 
-private data class ViewToggleOption(
-    val mode: ViewMode,
-    val icon: ImageVector,
-    val tooltip: String,
-    val contentDesc: String,
-)
-
 @Composable
 private fun ViewToggle(vm: BrowserViewModel, mode: ViewMode, dual: Boolean) {
     val cs = MaterialTheme.colorScheme
     val dualTooltip = stringResource(R.string.tooltip_dual_pane)
     val dualDesc = stringResource(R.string.action_dual_pane)
     val toggleDualDesc = stringResource(R.string.action_toggle_dual_pane)
-    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerHigh).padding(2.dp)) {
-        listOf(
-            ViewToggleOption(ViewMode.Details, Icons.AutoMirrored.Outlined.ViewList, stringResource(R.string.tooltip_details_view), stringResource(R.string.action_details_view)),
-            ViewToggleOption(ViewMode.List, Icons.Outlined.ViewHeadline, stringResource(R.string.action_list_view), stringResource(R.string.action_list_view)),
-            ViewToggleOption(ViewMode.Grid, Icons.Outlined.GridView, stringResource(R.string.tooltip_grid_view), stringResource(R.string.action_grid_view)),
-            ViewToggleOption(ViewMode.Columns, Icons.Outlined.ViewColumn, stringResource(R.string.tooltip_columns_view), stringResource(R.string.action_columns_view)),
-        ).forEach { opt ->
-            val sel = opt.mode == mode
-            ActionTooltip(opt.tooltip) {
-                Box(
-                    Modifier.size(width = 48.dp, height = 48.dp)
+    val viewModeLabel = stringResource(R.string.settings_view_mode)
+    val options = listOf(
+        ViewMode.Details to (Icons.AutoMirrored.Outlined.ViewList to stringResource(R.string.action_details_view)),
+        ViewMode.List to (Icons.Outlined.ViewHeadline to stringResource(R.string.action_list_view)),
+        ViewMode.Grid to (Icons.Outlined.GridView to stringResource(R.string.action_grid_view)),
+        ViewMode.Columns to (Icons.Outlined.ViewColumn to stringResource(R.string.action_columns_view)),
+    )
+    val selectedView = options.first { it.first == mode }
+    var viewMenuOpen by remember { mutableStateOf(false) }
+    Row(
+        Modifier.clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerHigh).padding(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box {
+            ActionTooltip(viewModeLabel) {
+                Row(
+                    Modifier.size(height = 48.dp, width = 86.dp)
                         .focusRing(RoundedCornerShape(24.dp))
-                        .semantics {
-                            role = Role.Tab
-                            this.selected = sel
-                        }
                         .clip(RoundedCornerShape(24.dp))
-                        .background(if (sel) cs.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
-                        .clickable(role = Role.Tab, onClickLabel = opt.contentDesc) { vm.setViewMode(opt.mode) },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(opt.icon, opt.contentDesc, Modifier.size(20.dp), tint = if (sel) cs.onSecondaryContainer else cs.onSurfaceVariant) }
+                        .clickable(role = Role.Button) { viewMenuOpen = true }
+                        .semantics { contentDescription = viewModeLabel },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Icon(selectedView.second.first, selectedView.second.second, Modifier.size(20.dp), tint = cs.onSurfaceVariant)
+                    Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(20.dp), tint = cs.onSurfaceVariant)
+                }
+            }
+            DropdownMenu(expanded = viewMenuOpen, onDismissRequest = { viewMenuOpen = false }) {
+                options.forEach { (viewMode, data) ->
+                    DropdownMenuItem(
+                        text = { Text(data.second) },
+                        onClick = { viewMenuOpen = false; vm.setViewMode(viewMode) },
+                        leadingIcon = {
+                            if (mode == viewMode) Icon(Icons.Filled.Check, null, Modifier.size(18.dp))
+                            else Icon(data.first, null, Modifier.size(18.dp))
+                        },
+                    )
+                }
             }
         }
         ActionTooltip(dualTooltip) {
@@ -750,7 +771,7 @@ private fun CompactSelectionBar(
     val showCompressInline = wide >= 480.dp
     val showCompactNumber = wide < 440.dp && !actions.inTrash
     val displayedCount = if (showCompactNumber) {
-        formatLocalizedNumber(actions.selectedCount.toLong())
+        appFormatLocalizedNumber(actions.selectedCount.toLong())
     } else {
         selectedLabel
     }
@@ -1068,42 +1089,6 @@ private fun OverflowMenu(
             DropdownMenuItem({ Text("Batch rename…") }, { open = false; vm.requestBatchRename() }, enabled = !virtual, trailingIcon = { Hint("Ctrl+Shift+R") })
             DropdownMenuItem({ Text("Undo") }, { open = false; vm.undo() }, enabled = s.canUndo, trailingIcon = { Hint("Ctrl+Z") })
             DropdownMenuItem({ Text("Redo") }, { open = false; vm.redo() }, enabled = s.canRedo, trailingIcon = { Hint("Ctrl+Y") })
-            HorizontalDivider()
-            DropdownMenuItem({ Text("Show hidden files") }, { open = false; vm.toggleHidden() }, leadingIcon = check(s.showHidden), trailingIcon = { Hint("Ctrl+H") })
-            DropdownMenuItem({ Text("Preview pane") }, { open = false; vm.togglePreview() }, leadingIcon = check(s.previewVisible), trailingIcon = { Hint("Alt+P") })
-            DropdownMenuItem(
-                { Text("Sidebar") },
-                { open = false; if (isCompactViewport) vm.toggleCompactSidebar() else vm.toggleSidebar() },
-                leadingIcon = check(if (isCompactViewport) s.compactSidebarOpen else s.sidebarVisible),
-                trailingIcon = { Hint("Ctrl+\\") },
-            )
-            DropdownMenuItem({ Text(stringResource(R.string.menu_status_bar)) }, { open = false; vm.toggleStatusBar() }, leadingIcon = check(s.statusBarVisible))
-            DropdownMenuItem({ Text("Dual pane") }, { open = false; vm.toggleDualPane() }, leadingIcon = check(s.dualPane), trailingIcon = { Hint("Ctrl+4") })
-            if (s.active.viewMode == ViewMode.Details) {
-                DropdownMenuItem({ Text(stringResource(R.string.menu_modified_column)) }, { open = false; vm.toggleModifiedColumn() }, leadingIcon = check(s.modifiedColumn))
-                DropdownMenuItem({ Text(stringResource(R.string.menu_type_column)) }, { open = false; vm.toggleTypeColumn() }, leadingIcon = check(s.typeColumn))
-                DropdownMenuItem({ Text(stringResource(R.string.menu_size_column)) }, { open = false; vm.toggleSizeColumn() }, leadingIcon = check(s.sizeColumn))
-                DropdownMenuItem({ Text(stringResource(R.string.menu_tags_column)) }, { open = false; vm.toggleTagsColumn() }, leadingIcon = check(s.tagsColumn))
-                DropdownMenuItem({ Text(stringResource(R.string.menu_perms_column)) }, { open = false; vm.togglePermsColumn() }, leadingIcon = check(s.permsColumn))
-            }
-            if (!hasDesktopCaption) {
-                DropdownMenuItem({ Text(stringResource(R.string.menu_hide_status_bar)) }, { open = false; vm.toggleHideStatusBar() }, leadingIcon = check(s.hideStatusBar))
-            }
-            if (showViewItems) {
-                HorizontalDivider()
-                listOf(
-                    ViewMode.Details to stringResource(R.string.action_details_view),
-                    ViewMode.List to stringResource(R.string.action_list_view),
-                    ViewMode.Grid to stringResource(R.string.action_grid_view),
-                    ViewMode.Columns to stringResource(R.string.action_columns_view),
-                ).forEach { (m, label) ->
-                    DropdownMenuItem(
-                        { Text(label) },
-                        { open = false; vm.setViewMode(m) },
-                        leadingIcon = check(s.active.viewMode == m),
-                    )
-                }
-            }
             if (showSortItems) {
                 HorizontalDivider()
                 listOf(
@@ -1127,18 +1112,14 @@ private fun OverflowMenu(
                 )
             }
             HorizontalDivider()
-            DropdownMenuItem({ Text("Theme: ${s.theme.label}") }, { vm.cycleTheme() }, leadingIcon = { Box(Modifier.size(18.dp)) }, trailingIcon = { Hint("Light / Dark / System") })
-            DropdownMenuItem({ Text("Zoom in") }, { vm.zoomBy(1) }, leadingIcon = { Box(Modifier.size(18.dp)) }, trailingIcon = { Hint("Ctrl+=") })
-            DropdownMenuItem({ Text("Zoom out") }, { vm.zoomBy(-1) }, leadingIcon = { Box(Modifier.size(18.dp)) }, trailingIcon = { Hint("Ctrl+-") })
-            DropdownMenuItem({ Text("Reset zoom (${(s.zoom * 100).toInt()}%)") }, { open = false; vm.zoomBy(0) }, leadingIcon = { Box(Modifier.size(18.dp)) }, trailingIcon = { Hint("Ctrl+0") })
-            HorizontalDivider()
             DropdownMenuItem({ Text("New window") }, { open = false; vm.newWindow() }, trailingIcon = { Hint("Ctrl+N") })
             DropdownMenuItem({ Text("Command palette…") }, { open = false; vm.openPalette() }, trailingIcon = { Hint("Ctrl+K") })
             DropdownMenuItem({ Text("Connect to server…") }, { open = false; vm.showConnectDialog() }, trailingIcon = { Hint("Ctrl+Shift+K") })
             DropdownMenuItem({ Text(stringResource(R.string.palette_connect_onedrive)) }, { open = false; vm.showConnectOneDriveDialog() })
             DropdownMenuItem({ Text(stringResource(R.string.action_default_file_handler)) }, { open = false; vm.showDefaultHandlerDialog() })
+            DropdownMenuItem({ Text(stringResource(R.string.settings_open)) }, { open = false; vm.showDialog(Dialog.Settings) }, leadingIcon = { Icon(Icons.Outlined.Settings, null, Modifier.size(18.dp)) })
             DropdownMenuItem({ Text("Keyboard shortcuts") }, { open = false; vm.showDialog(Dialog.Shortcuts) }, trailingIcon = { Hint("F1") })
-            DropdownMenuItem({ Text("About Wayfinder") }, { open = false; vm.showDialog(Dialog.About) })
+            DropdownMenuItem({ Text("About Fold Finder") }, { open = false; vm.showDialog(Dialog.About) })
         }
     }
 }

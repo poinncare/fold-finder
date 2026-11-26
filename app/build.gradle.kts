@@ -5,18 +5,18 @@ plugins {
   alias(libs.plugins.compose.compiler)
 }
 
-base.archivesName.set("Wayfinder")
+base.archivesName.set("FoldFinder")
 
 android {
   namespace = "com.droid.wayfinder"
   compileSdk = 36
   defaultConfig {
-    applicationId = "com.droid.wayfinder"
+    applicationId = "com.poinncare.foldfinder"
     minSdk = 30
     targetSdk = 36
     // Bump every release. Google Play already has 13 (the Play build of v2.1), so releases continue monotonically.
-    versionCode = 20
-    versionName = "3.0"
+    versionCode = 21
+    versionName = "3.1"
     // Pure Kotlin/JVM app: no native libs, so the single APK runs on x86_64 and arm64-v8a.
   }
 

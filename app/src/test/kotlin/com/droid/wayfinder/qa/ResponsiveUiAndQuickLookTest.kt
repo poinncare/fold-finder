@@ -7,9 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -24,6 +25,7 @@ import com.droid.wayfinder.data.SafAndDocumentsProviderCoverageTest
 import com.droid.wayfinder.data.SortKey
 import com.droid.wayfinder.data.ViewMode
 import com.droid.wayfinder.ui.QuickLook
+import com.droid.wayfinder.ui.CompactTouchBar
 import com.droid.wayfinder.ui.Toolbar
 import com.droid.wayfinder.ui.icon
 import com.droid.wayfinder.ui.pinIcon
@@ -75,20 +77,22 @@ class ResponsiveUiAndQuickLookTest {
         harness.file("alpha.txt", "abc")
         harness.file("beta.txt", "abcdef")
         harness.navigate(harness.root.path)
+        harness.vm.setViewMode(ViewMode.Details)
 
         rule.setContent {
             val s by harness.vm.state.collectAsState()
             WayfinderTheme(false) {
                 Box(Modifier.size(width = 560.dp, height = 220.dp)) {
                     Toolbar(harness.vm, s)
+                    CompactTouchBar(harness.vm, s, Modifier.align(Alignment.BottomCenter))
                 }
             }
         }
         rule.waitForIdle()
 
-        // Switch to Grid view from compact OverflowMenu
-        rule.onNodeWithContentDescription("More").performClick()
-        rule.onNodeWithText("Grid view").performScrollTo().performClick()
+        // Switch to Grid view from the compact bottom bar's vertical view-mode dropdown.
+        rule.onNodeWithContentDescription("Details view").performClick()
+        rule.onNodeWithText("Grid view").performClick()
         rule.waitForIdle()
         assertEquals(ViewMode.Grid, harness.s.active.viewMode)
 
@@ -116,7 +120,7 @@ class ResponsiveUiAndQuickLookTest {
 
         // Verify pinIcon uses isKnownFile parameter cleanly for extensionless files vs folders
         val extensionlessPath = File(harness.root, "Makefile").path
-        assertEquals(Icons.Outlined.Folder, pinIcon(extensionlessPath, isKnownFile = false))
+        assertEquals("MacFolder", pinIcon(extensionlessPath, isKnownFile = false).name)
         assertEquals(FileKind.fromName("Makefile").icon(), pinIcon(extensionlessPath, isKnownFile = true))
 
         rule.setContent {

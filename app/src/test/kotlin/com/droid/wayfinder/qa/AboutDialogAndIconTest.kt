@@ -45,9 +45,9 @@ class AboutDialogAndIconTest {
     fun aboutDialogAccessibleFromOverflowAndPaletteAndLoadsBundledNotices() {
         val harness = VmHarness().also { h = it }
 
-        // Verify Command Palette includes About Wayfinder
-        val aboutCmd = paletteCommands(harness.vm, harness.s).firstOrNull { it.name == "About Wayfinder" }
-        assertNotNull("Command palette should include About Wayfinder", aboutCmd)
+        // Verify Command Palette includes About Fold Finder
+        val aboutCmd = paletteCommands(harness.vm, harness.s).firstOrNull { it.name == "About Fold Finder" }
+        assertNotNull("Command palette should include About Fold Finder", aboutCmd)
 
         rule.setContent {
             WayfinderTheme(false) {
@@ -56,9 +56,9 @@ class AboutDialogAndIconTest {
         }
         rule.waitForIdle()
 
-        // Open OverflowMenu -> About Wayfinder
+        // Open OverflowMenu -> About Fold Finder
         rule.onNodeWithContentDescription("More").performClick()
-        rule.onNodeWithText("About Wayfinder").performScrollTo().performClick()
+        rule.onNodeWithText("About Fold Finder").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(Dialog.About, harness.s.dialog)
 

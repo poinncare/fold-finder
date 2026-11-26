@@ -69,6 +69,26 @@ private val DarkScheme = darkColorScheme(
     inversePrimary = Color(0xFF0B57D0),
 )
 
+private val AmoledScheme = darkColorScheme(
+    primary = Color(0xFFA8C7FA), onPrimary = Color(0xFF062E6F),
+    primaryContainer = Color(0xFF0B2748), onPrimaryContainer = Color(0xFFD3E3FD),
+    secondary = Color(0xFFB0C6FF), onSecondary = Color(0xFF152F60),
+    secondaryContainer = Color(0xFF17263C), onSecondaryContainer = Color(0xFFD9E2FF),
+    tertiary = Color(0xFFD7BDE4), onTertiary = Color(0xFF3B2948),
+    tertiaryContainer = Color(0xFF30253B), onTertiaryContainer = Color(0xFFF3DAFF),
+    background = Color.Black, onBackground = Color(0xFFE2E2E9),
+    surface = Color.Black, onSurface = Color(0xFFE2E2E9),
+    surfaceVariant = Color(0xFF202127), onSurfaceVariant = Color(0xFFC4C6D0),
+    surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF050506),
+    surfaceContainer = Color(0xFF090A0C), surfaceContainerHigh = Color(0xFF111216),
+    surfaceContainerHighest = Color(0xFF191A1F),
+    outline = Color(0xFF777983), outlineVariant = Color(0xFF292A30),
+    error = Color(0xFFF2B8B5), onError = Color(0xFF601410),
+    errorContainer = Color(0xFF3A1110), onErrorContainer = Color(0xFFF9DEDC),
+    inverseSurface = Color(0xFFE2E2E9), inverseOnSurface = Color(0xFF111318),
+    inversePrimary = Color(0xFF0B57D0),
+)
+
 /** Returns the static Material 3 [ColorScheme] for light or dark mode. */
 fun wayfinderColorScheme(dark: Boolean): ColorScheme = if (dark) DarkScheme else LightScheme
 
@@ -152,9 +172,10 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun WayfinderTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun WayfinderTheme(dark: Boolean = isSystemInDarkTheme(), amoled: Boolean = false, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val scheme: ColorScheme = when {
+        amoled -> AmoledScheme
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> DarkScheme

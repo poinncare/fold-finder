@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import com.droid.wayfinder.R
 import com.droid.wayfinder.data.sortEntries
 import android.app.Activity
+import android.os.SystemClock
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
@@ -561,7 +562,7 @@ private fun EmptyView(vm: BrowserViewModel, s: AppState, tab: TabState) {
                         s.pairedPhone != null && !s.pairedPhone.isMounted && isUsbMtp ->
                             "Select ${s.pairedPhone.name} in the system folder picker once to browse all folders over USB File Transfer (MTP)."
                         s.quickAccessAvailable ->
-                            "Open your Cross-Device phone in a side-by-side Files window (and drag files straight into Wayfinder), import files wirelessly, or connect over USB File Transfer (MTP) to mount phone folders."
+                            "Open your Cross-Device phone in a side-by-side Files window (and drag files straight into Fold Finder), import files wirelessly, or connect over USB File Transfer (MTP) to mount phone folders."
                         s.pairedPhone != null && !s.pairedPhone.isMounted ->
                             "Import files wirelessly from ${s.pairedPhone.name} via Cross-Device Services, or connect over USB File Transfer (MTP) to mount full phone folders."
                         else ->
@@ -1120,8 +1121,8 @@ private fun Modifier.entryInteractions(
 ): Modifier {
     val menu = LocalMenu.current
     val focusCoord = LocalFocusCoordinator.current
-    val touchLongPressSelectsOnly = LocalTouchLongPressSelectsOnly.current
     val haptics = LocalHapticFeedback.current
+    val doubleTapTimeout = LocalViewConfiguration.current.doubleTapTimeoutMillis
     val itemFocusRequester = remember { FocusRequester() }
     val selected = e.path in tab.selection
     DisposableEffect(rb, e.path) {
@@ -1180,9 +1181,8 @@ private fun Modifier.entryInteractions(
             selected = selected,
             onClickLabel = "Open ${e.name}",
             onClick = { ctrl, shift, touch ->
-                if (touch) {
-                    if (vm.state.value.active.selection.isNotEmpty()) vm.click(e.path, ctrl = true, shift = false) else vm.open(e)
-                } else vm.click(e.path, ctrl, shift)
+                if (touch) touchEntryTap(vm, menu, tab.id, e, doubleTapTimeout)
+                else vm.click(e.path, ctrl, shift)
             },
             onDoubleClick = { vm.open(e) },
             onSecondary = { off ->
@@ -1191,9 +1191,29 @@ private fun Modifier.entryInteractions(
             },
             onMiddle = { if (e.isDir) vm.open(e, newTab = true) },
             onLongPress = { off ->
-                handleFileLongPress(vm, tab.id, e, off, menu, touchLongPressSelectsOnly, haptics)
+                menu.resetTouchTap()
+                handleFileLongPress(vm, tab.id, e, off, menu, haptics)
             },
         )
+}
+
+/** Touch taps select; a second tap opens unless long-press has armed multi-select. */
+private fun touchEntryTap(
+    vm: BrowserViewModel,
+    menu: MenuController,
+    tabId: Long,
+    entry: FileEntry,
+    doubleTapTimeoutMs: Long,
+) {
+    menu.dismissForTouchItem()
+    val now = SystemClock.uptimeMillis()
+    val current = vm.state.value.tabById(tabId) ?: vm.state.value.active
+    val isDoubleTap = menu.isDoubleTouchTap(entry.path, now, doubleTapTimeoutMs)
+    if (isDoubleTap) {
+        if (current.touchMultiSelectArmed) vm.touchClick(entry.path, tabId) else vm.open(entry)
+    } else {
+        vm.touchClick(entry.path, tabId)
+    }
 }
 
 private fun handleFileLongPress(
@@ -1202,16 +1222,16 @@ private fun handleFileLongPress(
     entry: FileEntry,
     offset: Offset,
     menu: MenuController,
-    selectOnly: Boolean,
     haptics: HapticFeedback,
 ) {
     val st = vm.state.value
     val tab = st.tabById(tabId) ?: st.active
     val actionable = !entry.isServer && !entry.isShare && !FsPath.isVirtual(entry.path)
     val toolbarInInputMode = st.addressEditing || tab.query.isNotEmpty()
-    if (selectOnly && actionable && !toolbarInInputMode && entry.path !in tab.selection) {
+    if (actionable && !toolbarInInputMode) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        vm.click(entry.path, ctrl = true, shift = false)
+        vm.armTouchMultiSelect(entry.path, tabId)
+        menu.showForTouchItem(offset, fileMenu(vm, vm.state.value, entry))
     } else {
         vm.setSelectionIfNotSelected(entry.path)
         menu.show(offset, fileMenu(vm, st, entry))
@@ -1274,7 +1294,7 @@ private fun EntryRow(vm: BrowserViewModel, s: AppState, tab: TabState, e: FileEn
                 val cellMod = Modifier.width(colW).padding(start = COLUMN_DIVIDER_GUTTER, end = COLUMN_END_PAD)
                 when (col) {
                     SortKey.Modified -> Text(
-                        formatDate(e.modified), cellMod,
+                        appFormatDate(e.modified), cellMod,
                         style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     SortKey.Type -> Text(
@@ -1282,7 +1302,7 @@ private fun EntryRow(vm: BrowserViewModel, s: AppState, tab: TabState, e: FileEn
                         style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     SortKey.Size -> Text(
-                        if (e.isDir) "—" else formatSize(e.size), cellMod,
+                        if (e.isDir) "—" else appFormatSize(e.size), cellMod,
                         style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     SortKey.Tags -> Box(cellMod) { MarkBadges(s, e.path, showStar = false) }
@@ -1350,7 +1370,7 @@ private fun StatusBar(vm: BrowserViewModel, s: AppState) {
         if (sel.isNotEmpty()) {
             append("  •  $selectedCountLabel")
             val bytes = sel.filter { !it.isDir }.sumOf { it.size }
-            if (sel.any { !it.isDir }) append(" (${formatSize(bytes)})")
+            if (sel.any { !it.isDir }) append(" (${appFormatSize(bytes)})")
         }
         if (tab.searching) append("  •  $searchingLabel")
     }
@@ -1502,7 +1522,6 @@ private fun AncestorColumn(vm: BrowserViewModel, s: AppState, tab: TabState, dir
 private fun CurrentColumn(vm: BrowserViewModel, s: AppState, tab: TabState, entries: List<FileEntry>, rb: RubberBandState) {
     val menu = LocalMenu.current
     val focusCoord = LocalFocusCoordinator.current
-    val touchLongPressSelectsOnly = LocalTouchLongPressSelectsOnly.current
     val haptics = LocalHapticFeedback.current
     val cs = MaterialTheme.colorScheme
     val active = s.active.id == tab.id
@@ -1549,6 +1568,7 @@ private fun CurrentColumn(vm: BrowserViewModel, s: AppState, tab: TabState, entr
                     LazyColumn(Modifier.fillMaxSize(), state, contentPadding = PaddingValues(vertical = 4.dp)) {
                         items(entries, key = { it.path }) { e ->
                             val selected = e.path in tab.selection
+                            val doubleTapTimeout = LocalViewConfiguration.current.doubleTapTimeoutMillis
                             val isRoving = active && e.path == rovingPath
                             val millerFocusRequester = remember { FocusRequester() }
                             val tracker = remember(rb, e.path) { RowHandleTracker(rb, e.path) }
@@ -1605,17 +1625,17 @@ private fun CurrentColumn(vm: BrowserViewModel, s: AppState, tab: TabState, entr
                                         selected = selected,
                                         onClickLabel = "Open ${e.name}",
                                         onClick = { ctrl, shift, touch ->
-                                            when {
-                                                touch && vm.state.value.active.selection.isNotEmpty() -> vm.click(e.path, ctrl = true, shift = false)
-                                                e.isDir && !ctrl && !shift -> vm.navigate(e.path)
-                                                touch -> vm.open(e)
-                                                else -> vm.click(e.path, ctrl, shift)
-                                            }
+                                            if (touch) touchEntryTap(vm, menu, tab.id, e, doubleTapTimeout)
+                                            else if (e.isDir && !ctrl && !shift) vm.navigate(e.path)
+                                            else vm.click(e.path, ctrl, shift)
                                         },
                                         onDoubleClick = { if (!e.isDir) vm.open(e) },
                                         onSecondary = { off -> vm.setSelectionIfNotSelected(e.path); menu.show(off, fileMenu(vm, vm.state.value, e)) },
                                         onMiddle = { if (e.isDir) vm.open(e, newTab = true) },
-                                        onLongPress = { off -> handleFileLongPress(vm, tab.id, e, off, menu, touchLongPressSelectsOnly, haptics) },
+                                        onLongPress = { off ->
+                                            menu.resetTouchTap()
+                                            handleFileLongPress(vm, tab.id, e, off, menu, haptics)
+                                        },
                                     ),
                                 handleTracker = tracker,
                             )
@@ -1696,7 +1716,7 @@ private fun MillerPreview(vm: BrowserViewModel, e: FileEntry) {
             EntryThumbnail(vm, e, sizePx = 560, iconSize = 64.dp, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
         }
         Text(e.name, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        Text("${e.typeLabel} • ${formatSize(e.size)}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-        Text("Modified ${formatDate(e.modified)}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        Text("${e.typeLabel} • ${appFormatSize(e.size)}", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        Text("Modified ${appFormatDate(e.modified)}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
     }
 }

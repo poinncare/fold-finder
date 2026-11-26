@@ -34,6 +34,27 @@ class AppBundleAndPlayDocsTest {
     }
 
     @Test
+    fun foldFinderPackageAndLauncherAssetAreConsistent() {
+        val root = projectRoot()
+        val gradleKts = File(root, "app/build.gradle.kts").readText()
+        val appStrings = File(root, "app/src/main/res/values/strings.xml").readText()
+        val launcherForeground = File(root, "app/src/main/res/drawable/ic_launcher_foreground.xml").readText()
+        val iconAsset = File(root, "app/src/main/res/drawable-nodpi/ic_launcher_finder_tahoe.png")
+        val attribution = File(root, "app/src/main/assets/FINDER_ICON_ATTRIBUTION.md")
+        val submissionMd = File(root, "docs/PLAY_STORE_SUBMISSION.md").readText()
+
+        assertTrue("Expected FoldFinder archive name", gradleKts.contains("base.archivesName.set(\"FoldFinder\")"))
+        assertTrue("Expected Fold Finder application ID", gradleKts.contains("applicationId = \"com.poinncare.foldfinder\""))
+        assertTrue("Expected launcher label Fold Finder", appStrings.contains(">Fold Finder</string>"))
+        assertTrue("Launcher foreground should reference the bundled Finder icon", launcherForeground.contains("@drawable/ic_launcher_finder_tahoe"))
+        assertTrue("Bundled Finder launcher icon must exist", iconAsset.isFile && iconAsset.length() > 0)
+        assertTrue("Bundled launcher artwork must include attribution", attribution.isFile)
+        assertTrue(attribution.readText().contains("Finder Icon macOS Tahoe.png"))
+        assertTrue(submissionMd.contains("com.poinncare.foldfinder"))
+        assertTrue(submissionMd.contains("FoldFinder-release.aab"))
+    }
+
+    @Test
     fun standalonePrivacyHtmlCoversPermissionsEncryptionAndLinksFromHomepage() {
         val root = projectRoot()
         val privacyHtml = File(root, "docs/privacy.html")
@@ -53,10 +74,17 @@ class AppBundleAndPlayDocsTest {
 
     @Test
     fun playStoreSubmissionListingCopyFitsGooglePlayCharacterLimits() {
-        val submissionMd = File(projectRoot(), "docs/PLAY_STORE_SUBMISSION.md").readText()
+        val root = projectRoot()
+        val submissionMd = File(root, "docs/PLAY_STORE_SUBMISSION.md").readText()
         assertTrue(submissionMd.contains("MANAGE_EXTERNAL_STORAGE"))
         assertTrue(submissionMd.contains("Data Safety"))
         assertTrue(submissionMd.contains("bundleRelease"))
+
+        val homepage = File(root, "docs/homepage_preview.html").readText()
+        assertTrue("Play listing guide should lead with folded touch use", submissionMd.contains("designed first for Android foldables"))
+        assertTrue("Play listing copy should describe folded mode before the unfolded workspace", submissionMd.contains("compact folded layout, then unfold"))
+        assertTrue("Homepage should lead with touch-first foldable use", homepage.contains("A touch-first file manager for Android foldables."))
+        assertTrue("Screenshot guidance should prioritize folded and unfolded foldable layouts", submissionMd.contains("Lead with touch-friendly folded browsing"))
 
         val appName = extractFencedBlock(submissionMd, "<!-- PLAY_APP_NAME_START -->", "<!-- PLAY_APP_NAME_END -->")
         val shortDesc = extractFencedBlock(submissionMd, "<!-- PLAY_SHORT_DESC_START -->", "<!-- PLAY_SHORT_DESC_END -->")

@@ -68,8 +68,8 @@ class CompactPortraitLayoutTest {
         rule.onNode(hasText("Projects") and hasAnyAncestor(hasContentDescription("Address bar")), useUnmergedTree = true)
             .assertIsDisplayed()
 
-        // Tap the collapsed "Search files" icon button to expand the full-width search bar
-        rule.onNodeWithContentDescription("Search files").performClick()
+        // Tap the collapsed "Open search" icon button to expand the full-width search bar.
+        rule.onNodeWithContentDescription("Open search").performClick()
         rule.waitForIdle()
 
         rule.onNodeWithContentDescription("Close search").assertIsDisplayed()

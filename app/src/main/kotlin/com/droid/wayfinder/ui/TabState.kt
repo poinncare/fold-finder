@@ -21,6 +21,8 @@ data class TabState(
     val loading: Boolean = false,
     val error: TabError? = null,
     val selection: Set<String> = emptySet(),
+    /** Touch-only multi-select mode, entered with a long press. */
+    val touchMultiSelectArmed: Boolean = false,
     val anchor: String? = null,
     val focused: String? = null,
     val viewMode: ViewMode = ViewMode.Details,
@@ -38,24 +40,24 @@ data class TabState(
         sortEntries((searchResults ?: entries).filter { showHidden || !it.isHidden }, sortKey, sortAsc)
 
     fun navigatedTo(newPath: String): TabState =
-        if (newPath == path) copy(selection = emptySet(), anchor = null, focused = null, query = "", searchResults = null)
+        if (newPath == path) copy(selection = emptySet(), touchMultiSelectArmed = false, anchor = null, focused = null, query = "", searchResults = null)
         else copy(
             path = newPath, back = back + path, forward = emptyList(), entries = emptyList(),
-            selection = emptySet(), anchor = null, focused = null, query = "", searchResults = null, error = null,
+            selection = emptySet(), touchMultiSelectArmed = false, anchor = null, focused = null, query = "", searchResults = null, error = null,
         )
 
     fun goBack(): TabState =
         if (back.isEmpty()) this
         else copy(
             path = back.last(), back = back.dropLast(1), forward = forward + path, entries = emptyList(),
-            selection = emptySet(), anchor = null, focused = null, query = "", searchResults = null, error = null,
+            selection = emptySet(), touchMultiSelectArmed = false, anchor = null, focused = null, query = "", searchResults = null, error = null,
         )
 
     fun goForward(): TabState =
         if (forward.isEmpty()) this
         else copy(
             path = forward.last(), forward = forward.dropLast(1), back = back + path, entries = emptyList(),
-            selection = emptySet(), anchor = null, focused = null, query = "", searchResults = null, error = null,
+            selection = emptySet(), touchMultiSelectArmed = false, anchor = null, focused = null, query = "", searchResults = null, error = null,
         )
 
     /** Windows/Finder-style click selection. */
@@ -66,15 +68,31 @@ data class TabState(
                 val a = list.indexOf(anchor)
                 val b = list.indexOf(target)
                 val range = list.subList(minOf(a, b), maxOf(a, b) + 1).toSet()
-                copy(selection = if (ctrl) selection + range else range, focused = target)
+                copy(selection = if (ctrl) selection + range else range, touchMultiSelectArmed = false, focused = target)
             }
             ctrl -> copy(
                 selection = if (target in selection) selection - target else selection + target,
-                anchor = target, focused = target,
+                touchMultiSelectArmed = false, anchor = target, focused = target,
             )
-            else -> copy(selection = setOf(target), anchor = target, focused = target)
+            else -> copy(selection = setOf(target), touchMultiSelectArmed = false, anchor = target, focused = target)
         }
     }
+
+    /** A normal touch tap selects one item; after a long press, taps toggle items in a multi-selection. */
+    fun touchClicked(target: String): TabState = if (touchMultiSelectArmed) {
+        val next = if (target in selection) selection - target else selection + target
+        copy(selection = next, anchor = target, focused = target, touchMultiSelectArmed = next.isNotEmpty())
+    } else {
+        copy(selection = setOf(target), anchor = target, focused = target)
+    }
+
+    /** Arms touch multi-select and keeps an existing selection when the pressed item is already in it. */
+    fun armTouchMultiSelect(target: String): TabState = copy(
+        selection = if (target in selection) selection else setOf(target),
+        anchor = target,
+        focused = target,
+        touchMultiSelectArmed = true,
+    )
 
     /** Keyboard navigation: move focus by [delta] items; optionally extend the selection. */
     fun moveFocus(delta: Int, extend: Boolean, keepSelection: Boolean, showHidden: Boolean): TabState {

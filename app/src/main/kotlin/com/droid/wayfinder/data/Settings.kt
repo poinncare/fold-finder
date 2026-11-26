@@ -4,6 +4,7 @@
 package com.droid.wayfinder.data
 
 import android.content.Context
+import android.util.Base64
 
 /** Persistent UI preferences: pinned folders, open tabs, view options. */
 class Settings(context: Context) {
@@ -43,6 +44,37 @@ class Settings(context: Context) {
     var viewMode: ViewMode
         get() = runCatching { ViewMode.valueOf(p.getString("viewMode", null) ?: "") }.getOrDefault(ViewMode.Details)
         set(v) = p.edit().putString("viewMode", v.name).apply()
+
+    /** Per-folder Finder-style view preferences. [viewMode] remains the fallback for unseen folders. */
+    fun viewModeFor(path: String): ViewMode = readViewModes()[path] ?: viewMode
+
+    fun setViewModeFor(path: String, mode: ViewMode) {
+        val modes = readViewModes()
+        // Keep recently used folders while bounding the single SharedPreferences entry.
+        modes.remove(path)
+        modes[path] = mode
+        while (modes.size > MAX_SAVED_FOLDER_VIEW_MODES) modes.remove(modes.keys.first())
+        val serialized = modes.entries.joinToString("\n") { (folder, value) ->
+            "${Base64.encodeToString(folder.toByteArray(Charsets.UTF_8), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)}:${value.name}"
+        }
+        p.edit().putString("viewModes", serialized).apply()
+    }
+
+    private fun readViewModes(): MutableMap<String, ViewMode> = buildMap {
+        p.getString("viewModes", null).orEmpty().lineSequence().forEach { line ->
+            val separator = line.indexOf(':')
+            if (separator <= 0) return@forEach
+            val path = runCatching {
+                String(Base64.decode(line.substring(0, separator), Base64.URL_SAFE or Base64.NO_WRAP), Charsets.UTF_8)
+            }.getOrNull() ?: return@forEach
+            val mode = runCatching { ViewMode.valueOf(line.substring(separator + 1)) }.getOrNull() ?: return@forEach
+            put(path, mode)
+        }
+    }.toMutableMap()
+
+    private companion object {
+        const val MAX_SAVED_FOLDER_VIEW_MODES = 2_000
+    }
 
     var sortKey: SortKey
         get() = runCatching { SortKey.valueOf(p.getString("sortKey", null) ?: "") }.getOrDefault(SortKey.Name)

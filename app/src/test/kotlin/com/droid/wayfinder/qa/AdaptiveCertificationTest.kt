@@ -5,6 +5,7 @@ package com.droid.wayfinder.qa
 
 import android.graphics.Rect
 import androidx.activity.ComponentActivity
+import androidx.core.content.FileProvider
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -32,6 +33,7 @@ import com.droid.wayfinder.ui.buildCrossAppClipData
 import com.droid.wayfinder.ui.resolveCaptionHorizontalInsets
 import com.droid.wayfinder.ui.theme.WayfinderTheme
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -43,10 +45,19 @@ import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
+// The expanded landscape viewport represents Fold Finder's unfolded workspace.
 @Config(sdk = [35], qualifiers = "w1280dp-h800dp-land-xhdpi")
 class AdaptiveCertificationTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private lateinit var h: VmHarness
+
+    @Before fun resetFileProviderCache() {
+        // FileProvider caches roots across Robolectric tests, including temporary paths that may be deleted.
+        runCatching {
+            val field = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+            (field.get(null) as? MutableMap<*, *>)?.clear()
+        }
+    }
 
     @After fun tearDown() { if (::h.isInitialized) h.close() }
 
@@ -81,7 +92,7 @@ class AdaptiveCertificationTest {
         assertEquals(288, wideEnd)
     }
 
-    @Test fun homeToolbarAndTitleBarIconButtonsMeetMinimumTouchTargets() {
+    @Test fun unfoldedWorkspaceToolbarAndTitleBarIconButtonsMeetMinimumTouchTargets() {
         launch { file("doc.txt", "hello") }
         listOf(
             "Back",

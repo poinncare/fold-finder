@@ -1,6 +1,6 @@
 # Third-party notices
 
-Wayfinder's APK includes the libraries below. All of them allow redistribution in source and binary form, as long as the notices are kept. Test-only dependencies are not shipped in the APK and are not listed.
+Fold Finder's APK includes the libraries below. All of them allow redistribution in source and binary form, as long as the notices are kept. Test-only dependencies are not shipped in the APK and are not listed.
 
 | Library | Coordinates | License |
 |---|---|---|

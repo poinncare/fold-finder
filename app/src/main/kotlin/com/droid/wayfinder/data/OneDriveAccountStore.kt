@@ -38,11 +38,13 @@ data class OneDriveAccount(
         }
 
     val sidebarSubtitle: String
-        get() = if (quotaUsed >= 0L && quotaTotal > 0L) {
-            "$email · ${formatSize(quotaUsed)} / ${formatSize(quotaTotal)}"
-        } else {
-            email
-        }
+        get() = sidebarSubtitle(Locale.getDefault())
+
+    fun sidebarSubtitle(locale: Locale): String = if (quotaUsed >= 0L && quotaTotal > 0L) {
+        "$email · ${formatSize(quotaUsed, locale)} / ${formatSize(quotaTotal, locale)}"
+    } else {
+        email
+    }
 }
 
 data class OneDriveTokens(

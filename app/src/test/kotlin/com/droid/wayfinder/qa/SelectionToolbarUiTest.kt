@@ -65,7 +65,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Headless Robolectric + Compose UI tests for contextual selection actions:
- * - Wide toolbars (`> 960.dp`): icon-only actions replace the 5 view-mode buttons in-place with zero layout shift.
+ * - Wide toolbars (`> 960.dp`): icon-only actions replace the view-mode dropdown and dual-pane control in-place.
  * - Medium & compact toolbars (`<= 960.dp`): a compact contextual selection bar renders below the toolbar row
  *   so the Address bar is never crushed and touch multi-selection remains directly actionable.
  * - Trash & trashed subfolders: delegates to `TrashManager.isInTrash`, guards compression, and surfaces
@@ -81,11 +81,8 @@ class SelectionToolbarUiTest {
 
     @After fun tearDown() { if (::h.isInitialized) h.close() }
 
-    private val viewButtonDescs = listOf(
-        "Details view",
-        "List view",
-        "Grid view",
-        "Columns view",
+    private val viewControlDescs = listOf(
+        "View for this folder",
         "Dual pane",
     )
 
@@ -112,7 +109,7 @@ class SelectionToolbarUiTest {
     }
 
     private fun assertViewButtonsVisible() {
-        viewButtonDescs.forEach { desc ->
+        viewControlDescs.forEach { desc ->
             rule.onNodeWithContentDescription(desc).assertIsDisplayed()
         }
         actionButtonDescs.forEach { desc ->
@@ -121,7 +118,7 @@ class SelectionToolbarUiTest {
     }
 
     private fun assertActionButtonsVisibleAndIconOnly() {
-        viewButtonDescs.forEach { desc ->
+        viewControlDescs.forEach { desc ->
             rule.onAllNodesWithContentDescription(desc).assertCountEquals(0)
         }
         actionButtonDescs.forEach { desc ->
@@ -141,7 +138,7 @@ class SelectionToolbarUiTest {
     }
 
     @Test
-    fun selectingFilesReplacesFiveViewButtonsWithoutLayoutShiftAndClearingRestoresThem() {
+    fun selectingFilesReplacesViewControlsWithoutMovingToolbarAnchors() {
         launch {
             file("alpha.txt", "a")
             file("beta.txt", "b")
@@ -152,7 +149,7 @@ class SelectionToolbarUiTest {
         val addressBoundsBefore = rule.onNodeWithContentDescription("Address bar").getUnclippedBoundsInRoot()
         val moreBoundsBefore = rule.onNodeWithContentDescription("More").getUnclippedBoundsInRoot()
 
-        // Selecting a single file swaps the 5 view buttons for the 5 icon-only action buttons
+        // Selecting a single file swaps the view controls for the icon-only action buttons.
         rule.onAllNodesWithText("alpha.txt")[0].performMouseInput { click() }
         idle()
 
@@ -161,19 +158,21 @@ class SelectionToolbarUiTest {
             rule.onNodeWithContentDescription(desc).assertIsEnabled()
         }
 
-        // Exact same 5-button footprint keeps neighboring toolbar controls from shifting
+        // Selection actions use a wider slot than the compact mode dropdown. Keep the address
+        // bar anchored at the start and More fixed at the end without overlap.
         val addressBoundsAfter = rule.onNodeWithContentDescription("Address bar").getUnclippedBoundsInRoot()
         val moreBoundsAfter = rule.onNodeWithContentDescription("More").getUnclippedBoundsInRoot()
         assertEquals(addressBoundsBefore.left.value, addressBoundsAfter.left.value, 1f)
-        assertEquals(addressBoundsBefore.right.value, addressBoundsAfter.right.value, 1f)
         assertEquals(moreBoundsBefore.left.value, moreBoundsAfter.left.value, 1f)
+        rule.onNodeWithContentDescription("Address bar").assertWidthIsAtLeast(180.dp)
+        assertTrue("Address bar must remain separated from More", addressBoundsAfter.right.value < moreBoundsAfter.left.value)
 
         // Selecting multiple files keeps the 5 action buttons displayed
         h.select("alpha.txt", "beta.txt")
         idle()
         assertActionButtonsVisibleAndIconOnly()
 
-        // Clearing selection restores the 5 view buttons
+        // Clearing selection restores the view-mode dropdown and dual-pane control.
         h.vm.clearSelection()
         idle()
         assertViewButtonsVisible()
@@ -279,12 +278,13 @@ class SelectionToolbarUiTest {
             .assertWidthIsAtLeast(48.dp)
             .assertHeightIsAtLeast(48.dp)
 
-        // Neighboring toolbar controls stay fixed (exact 244dp slot width preserved)
+        // Keep the toolbar anchored and prevent the address bar from overlapping More.
         val addressBoundsAfter = rule.onNodeWithContentDescription("Address bar").getUnclippedBoundsInRoot()
         val moreBoundsAfter = rule.onNodeWithContentDescription("More").getUnclippedBoundsInRoot()
         assertEquals(addressBoundsBefore.left.value, addressBoundsAfter.left.value, 1f)
-        assertEquals(addressBoundsBefore.right.value, addressBoundsAfter.right.value, 1f)
         assertEquals(moreBoundsBefore.left.value, moreBoundsAfter.left.value, 1f)
+        rule.onNodeWithContentDescription("Address bar").assertWidthIsAtLeast(180.dp)
+        assertTrue("Address bar must remain separated from More", addressBoundsAfter.right.value < moreBoundsAfter.left.value)
 
         // Clicking Restore brings the item back to its original location
         rule.onNodeWithContentDescription("Restore").performClick()
@@ -389,7 +389,7 @@ class SelectionToolbarUiTest {
     }
 
     @Test
-    fun overflowMenuExposesViewSwitchingWhileSelectionActionsReplaceViewToggle() {
+    fun viewModeDropdownRemainsAvailableAfterSelectionIsCleared() {
         launch {
             file("sample.txt", "content")
             navigate(root.path)
@@ -398,8 +398,10 @@ class SelectionToolbarUiTest {
         idle()
 
         assertActionButtonsVisibleAndIconOnly()
-        rule.onNodeWithContentDescription("More").performClick()
-        rule.onNodeWithText("Grid view").performScrollTo().performClick()
+        h.vm.clearSelection()
+        idle()
+        rule.onNodeWithContentDescription("View for this folder").assertIsDisplayed().performClick()
+        rule.onNodeWithText("Grid view").performClick()
         idle()
         assertEquals(ViewMode.Grid, h.s.active.viewMode)
     }
@@ -423,10 +425,9 @@ class SelectionToolbarUiTest {
         }
         idle()
 
-        // Unselected at 890dp: ViewToggle is hidden and Address bar stays wide & readable
-        viewButtonDescs.forEach { desc ->
-            rule.onAllNodesWithContentDescription(desc).assertCountEquals(0)
-        }
+        // At 890dp the view mode dropdown stays visible and the path remains readable.
+        rule.onNodeWithContentDescription("View for this folder").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Dual pane").assertIsDisplayed()
         rule.onNodeWithContentDescription("Address bar")
             .assertWidthIsAtLeast(180.dp)
             .assertHeightIsAtLeast(48.dp)
@@ -481,7 +482,7 @@ class SelectionToolbarUiTest {
     }
 
     @Test
-    fun portraitPhone360dpLongPressEntersSelectionModeWithoutContextMenuAndMoreOpensFullMenu() {
+    fun portraitPhone360dpLongPressSelectsAndOpensExistingContextMenu() {
         h = VmHarness()
         h.file("a.txt", "a")
         h.file("b.txt", "b")
@@ -500,19 +501,18 @@ class SelectionToolbarUiTest {
 
         val rowTopBefore = rule.onNodeWithText("a.txt").getUnclippedBoundsInRoot().top
 
-        // Touch long-press on a phone selects the file and shows the replacement selection bar,
-        // WITHOUT popping up the floating context menu.
+        // Touch long-press selects the file and opens the same full file menu used by mouse context-clicks.
         rule.onNodeWithText("a.txt").performTouchInput { longClick() }
         idle()
         assertEquals(setOf(h.pathOf("a.txt")), h.s.active.selection)
-        rule.onAllNodesWithText("Rename").assertCountEquals(0)
-        rule.onAllNodesWithText("Properties").assertCountEquals(0)
+        rule.onNodeWithText("Open").assertIsDisplayed()
+        rule.onNodeWithText("Copy").assertIsDisplayed()
 
         // Zero vertical shift when the contextual bar replaces the main toolbar row
         val rowTopAfter = rule.onNodeWithText("a.txt").getUnclippedBoundsInRoot().top
         assertEquals("Replacement bar on 360dp phone must not shift file rows", rowTopBefore.value, rowTopAfter.value, 1f)
 
-        // Touch-tapping a second file adds it to the selection smoothly
+        // Tapping another file closes the menu and keeps the touch multi-selection active.
         rule.onNodeWithText("b.txt").performTouchInput { click() }
         idle()
         assertEquals(setOf(h.pathOf("a.txt"), h.pathOf("b.txt")), h.s.active.selection)

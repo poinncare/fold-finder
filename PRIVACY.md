@@ -1,26 +1,26 @@
-# Wayfinder Privacy Policy
+# Fold Finder Privacy Policy
 
-Wayfinder is a standalone, open-source file manager for Android desktop and large-screen devices.
+Fold Finder is a standalone, open-source file manager for Android desktop and large-screen devices.
 
 ## Data Collection & Telemetry
 
-Wayfinder does **not** collect, transmit, store, sell, or share any personal data, analytics, crash telemetry, advertising identifiers, or usage logs on external servers operated by the project authors.
+Fold Finder does **not** collect, transmit, store, sell, or share any personal data, analytics, crash telemetry, advertising identifiers, or usage logs on external servers operated by the project authors.
 
 ## Permissions & On-Device Processing
 
 All file browsing, indexing, previewing, archiving, and search operations run locally on your device:
 
 - **All Files Access (`MANAGE_EXTERNAL_STORAGE`)**: Used solely on your device so you can browse, search, preview, inspect metadata (including audio, video, and image EXIF properties), archive, copy, move, rename, and organize folders across shared and removable storage volumes.
-- **Nearby Devices (`BLUETOOTH_CONNECT` with `neverForLocation`)**: Optional runtime permission used strictly to detect whether a paired smartphone is currently connected so Wayfinder can surface Cross-Device or USB file-transfer mount shortcuts in the sidebar. Bluetooth is never used to infer or track physical location.
+- **Nearby Devices (`BLUETOOTH_CONNECT` with `neverForLocation`)**: Optional runtime permission used strictly to detect whether a paired smartphone is currently connected so Fold Finder can surface Cross-Device or USB file-transfer mount shortcuts in the sidebar. Bluetooth is never used to infer or track physical location.
 - **Network Access (`INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`)**: Used exclusively when you explicitly browse local-network SMB shares (mDNS / NetBIOS discovery), sign in to **Microsoft OneDrive** (communicating directly over HTTPS with `login.microsoftonline.com` / `login.live.com` and `graph.microsoft.com`), or connect to an SMB, WebDAV/WebDAVS, or FTP/FTPS server that you configure. Files only leave your device when you explicitly copy, upload, or share them to a server, cloud account, or app of your choice.
-- **Cloud & Storage Access Framework (`ACTION_OPEN_DOCUMENT_TREE` / optional `MANAGE_DOCUMENTS`)**: On standard installs, when you mount a cloud provider (such as Google Drive) or connected phone folder via the Android system document picker, Android grants Wayfinder scoped URI access only to the folder trees you select. When you connect Microsoft OneDrive, Wayfinder uses OAuth 2.0 + PKCE (or Device Code) directly with Microsoft Graph v1.0 without any intermediary developer server. On developer or rooted devices where you explicitly grant `MANAGE_DOCUMENTS` via ADB, Wayfinder enumerates local and paired `DocumentsProvider` roots (Cross-Device Phone, Google Drive, Linux files, and USB MTP) strictly on-device.
+- **Cloud & Storage Access Framework (`ACTION_OPEN_DOCUMENT_TREE` / optional `MANAGE_DOCUMENTS`)**: On standard installs, when you mount a cloud provider (such as Google Drive) or connected phone folder via the Android system document picker, Android grants Fold Finder scoped URI access only to the folder trees you select. When you connect Microsoft OneDrive, Fold Finder uses OAuth 2.0 + PKCE (or Device Code) directly with Microsoft Graph v1.0 without any intermediary developer server. On developer or rooted devices where you explicitly grant `MANAGE_DOCUMENTS` via ADB, Fold Finder enumerates local and paired `DocumentsProvider` roots (Cross-Device Phone, Google Drive, Linux files, and USB MTP) strictly on-device.
 
 ## Credential & Session Storage
 
 - **Saved Server Credentials & Cloud Tokens**: When you choose to remember credentials for an SMB, WebDAV, or FTP server, or sign in to Microsoft OneDrive, passwords and OAuth tokens (`access_token` and `refresh_token`) are encrypted locally on your device using an AES-256-GCM key stored in the hardware-backed `AndroidKeyStore`.
-- **Temporary Caches**: Files opened or previewed from archives, cloud drives, or network servers (including image and video thumbnails for SMB/NAS, WebDAV, FTP, OneDrive, and cloud folders) are copied into Wayfinder's private cache directory, never shared with other apps unless you open or share them, and pruned automatically after 24 hours.
+- **Temporary Caches**: Files opened or previewed from archives, cloud drives, or network servers (including image and video thumbnails for SMB/NAS, WebDAV, FTP, OneDrive, and cloud folders) are copied into Fold Finder's private cache directory, never shared with other apps unless you open or share them, and pruned automatically after 24 hours.
 - **Backups & Device Transfers**: Cloud backups are disabled (`android:allowBackup="false"`), and device-to-device transfer rules explicitly exclude saved server credentials, Microsoft OneDrive OAuth tokens (`onedrive_accounts.xml`), intent-guard secrets, local session preferences (`settings.xml`), and temporary file caches.
 
 ## Contact & Source Code
 
-Wayfinder is licensed under the Apache License, Version 2.0. You can inspect the complete source code and report security or privacy issues in the project repository on GitHub.
+Fold Finder is licensed under the Apache License, Version 2.0. You can inspect the complete source code and report security or privacy issues in the [project repository](https://github.com/poinncare/fold-finder).
