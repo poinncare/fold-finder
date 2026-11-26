@@ -23,7 +23,7 @@ Thanks for your interest! Bug reports, feature ideas and pull requests are all w
 
 ## Publishing updates
 
-Build the release APK locally. Keep the application ID `com.poinncare.foldfinder` and the existing release signing key for every public build. Increase `versionCode` above the last published build and check that the signed APK installs over that build before uploading it to GitHub Releases. Keep the signing key and its backup in secure storage.
+Build the release APK locally. Keep the application ID `com.poinncare.foldfinder` and the existing release signing key for every public build. Increase `versionCode` above the last published build and check that the signed APK installs over that build before replacing `downloads/FoldFinder.apk` on `main`. Verify the download links in both README files after publishing. Keep the signing key and its backup in secure storage.
 
 ## Reporting bugs
 

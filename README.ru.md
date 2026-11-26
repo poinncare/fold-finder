@@ -6,7 +6,7 @@
 
 Fold Finder — файловый менеджер, вдохновлённый Finder из macOS. Он создан для складных Android-смартфонов. На внешнем экране файлами удобно управлять одной рукой, а на раскрытом есть место для вкладок, колонок и панели предпросмотра. Приложение также работает на Android-планшетах и Chromebook с поддержкой Android-приложений.
 
-[**Скачать Fold Finder APK**](https://github.com/poinncare/fold-finder/releases/latest/download/FoldFinder.apk)
+[**Скачать Fold Finder APK**](https://github.com/poinncare/fold-finder/raw/refs/heads/main/downloads/FoldFinder.apk)
 
 ## Возможности
 
