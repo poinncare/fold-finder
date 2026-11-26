@@ -21,6 +21,10 @@ Thanks for your interest! Bug reports, feature ideas and pull requests are all w
 3. Follow the existing style: Kotlin, Jetpack Compose, Material 3, small focused files, no new dependencies without discussion.
 4. Every user-facing action should have a keyboard path and a mouse path. Document new shortcuts in the F1 sheet and the command palette.
 
+## Publishing updates
+
+Build the release APK locally. Keep the application ID `com.poinncare.foldfinder` and the existing release signing key for every public build. Increase `versionCode` above the last published build and check that the signed APK installs over that build before uploading it to GitHub Releases. Keep the signing key and its backup in secure storage.
+
 ## Reporting bugs
 
 Please include the device, Android version, the app version (Settings → Apps), steps to reproduce, and the expected and actual behavior.
