@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/finder-tahoe.png" width="112" alt="Fold Finder icon based on the macOS Finder icon" />
+  <img src="docs/images/finder-27.png" width="112" alt="Fold Finder icon based on the macOS 27 Finder icon" />
 </p>
 
 <h1 align="center">Fold Finder for Android Foldables, Tablets, and Large Screens</h1>
