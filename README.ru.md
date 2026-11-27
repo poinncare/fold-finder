@@ -17,11 +17,9 @@ Fold Finder — файловый менеджер, вдохновлённый Fi
 
 ## Скриншоты
 
-![Файловый менеджер с вкладками и боковой панелью](docs/images/mock_1_main.jpg)
-![Сетка значков и контекстное меню в тёмной теме, дизайн-концепт](docs/images/mock_3_dark_contextmenu.jpg)
-![Подключённый смартфон и Google Диск на боковой панели](docs/images/mock_4_phone_drive.jpg)
-![Аккаунты OneDrive и сведения о файле](docs/images/mock_5_onedrive.jpg)
-![Подключение к сетевой папке](docs/images/mock_2_smb.jpg)
+![Сетка изображений, выбранная фотография и панель предпросмотра](docs/images/screenshot-1.jpg)
+![Режим колонок с предпросмотром и боковой панелью папок](docs/images/screenshot-2.jpg)
+![Внутренняя память в виде сетки папок](docs/images/screenshot-3.jpg)
 
 ## Установка и обновления
 

@@ -17,11 +17,9 @@ Fold Finder is a file manager inspired by macOS Finder, designed for Android fol
 
 ## Screenshots
 
-![File browser with tabs and a folder sidebar](docs/images/mock_1_main.jpg)
-![Dark theme with an icon grid and context menu, design concept](docs/images/mock_3_dark_contextmenu.jpg)
-![Connected phone and Google Drive in the sidebar](docs/images/mock_4_phone_drive.jpg)
-![OneDrive accounts and file details](docs/images/mock_5_onedrive.jpg)
-![Connecting to a network folder](docs/images/mock_2_smb.jpg)
+![Image grid with a selected photo and its preview](docs/images/screenshot-1.jpg)
+![Column view with a preview pane and folder sidebar](docs/images/screenshot-2.jpg)
+![Internal storage displayed as a folder grid](docs/images/screenshot-3.jpg)
 
 ## Installation and updates
 
